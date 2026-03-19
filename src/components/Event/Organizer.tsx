@@ -17,10 +17,10 @@ const EventOrganizer = ({ event, rating }: IEventOrganizerProps) => {
         <Text style={styles.p}>{event?.createdBy?.username}</Text>
         <Text style={styles.p}>
           {rating && (
-            <>
+            <View style={styles.ratingContainer}>
               {rating.toFixed(2)}/5.00
               <Entypo name="star" size={20} color={"#fdd835"} />
-            </>
+            </View>
           )}
         </Text>
       </View>
@@ -36,6 +36,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: "#fff",
     paddingRight: 40,
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6
   },
   logoText: {
     color: "#F0F0F0",
