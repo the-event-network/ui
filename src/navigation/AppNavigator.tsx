@@ -9,7 +9,21 @@ export default function AppNavigator() {
   const linking = {
     prefixes: [],
     config: {
-      screens: {},
+      screens: {
+        home: "home",
+        preferences: "preferences",
+        "edit-event": "edit-event",
+        profile: "profile",
+        "add-event": "add-event",
+        "add-event-2": "add-event-2",
+        search: "search",
+        "event-detail": "event-detail",
+        "contact-info": "contact-info",
+        "add-contact": "add-contact",
+        login: "login",
+        register: "register",
+        contacts: "contacts",
+      },
     },
   };
 
