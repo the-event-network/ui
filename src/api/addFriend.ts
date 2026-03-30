@@ -1,13 +1,6 @@
-import axios from "axios";
-import { API_URL } from "@env";
-import getHeaders from "@/utils/getHeaders";
+import client from "./client";
 
 export default async (friendId: string) => {
-  const headers = await getHeaders();
-  const res = await axios.post(
-    `${API_URL}/users/add-friend`,
-    { friendId },
-    headers,
-  );
-  return res.data;
+  const { data } = await client.post("/users/add-friend", { friendId });
+  return data;
 };

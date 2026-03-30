@@ -1,13 +1,7 @@
-import axios from "axios";
-import { API_URL } from "@env";
-import getHeaders from "@/utils/getHeaders";
+import client from "./client";
 import UserResponse from "@/interfaces/responses/User";
 
 export default async () => {
-  const headers = await getHeaders();
-  const { data } = await axios.get<UserResponse>(
-    `${API_URL}/users/me`,
-    headers,
-  );
+  const { data } = await client.get<UserResponse>("/users/me");
   return data;
 };

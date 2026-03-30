@@ -1,16 +1,10 @@
-import axios from "axios";
-import { API_URL } from "@env";
-import getHeaders from "@/utils/getHeaders";
+import client from "./client";
 
 interface RatingResponse {
   rating: number;
 }
 
 export default async (id: string) => {
-  const headers = await getHeaders();
-  const { data } = await axios.get<RatingResponse>(
-    `${API_URL}/events/${id}/rating`,
-    headers,
-  );
+  const { data } = await client.get<RatingResponse>(`/events/${id}/rating`);
   return data;
 };

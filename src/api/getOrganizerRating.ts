@@ -1,9 +1,8 @@
-import axios from "axios";
-import { API_URL } from "@env";
+import client from "./client";
 
 export default async (eventId: string) => {
-  const { data } = await axios.get<{ rating: number }>(
-    `${API_URL}/events/${eventId}/organizer-rating`,
+  const { data } = await client.get<{ rating: number }>(
+    `/events/${eventId}/organizer-rating`,
   );
   return data;
 };

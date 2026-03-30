@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "The Event Network",
-    "slug": "eventnetwork",
+    "slug": "ceiboFront",
     "scheme": "theeventnetwork",
     "icon": "./assets/appicon.png",
     "android": {
@@ -16,25 +16,39 @@
               "pathPrefix": "/"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "package": "com.auth.eventnetwork",
       "adaptiveIcon": {
         "foregroundImage": "./assets/appicon.png",
         "backgroundColor": "#0A0A0A"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro"
     },
     "version": "1.0.0",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "plugins": [
       [
         "expo-image-picker",
         {
           "photosPermission": "The app accesses your photos to let you share them with your friends."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "The app accesses your contacts to let you connect with friends."
         }
       ],
       "expo-router"
@@ -43,6 +57,7 @@
       "eas": {
         "projectId": "5522a113-7eb0-410c-9860-359118306f85"
       }
-    }
+    },
+    "owner": "basilio61"
   }
 }

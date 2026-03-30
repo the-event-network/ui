@@ -1,9 +1,8 @@
-import { API_URL } from "@env";
-import axios from "axios";
+import client from "./client";
 import Paginated from "@/interfaces/Paginated";
 import UserResponse from "@/interfaces/responses/User";
 
 export default async () => {
-  const { data } = await axios.get<Paginated<UserResponse>>(`${API_URL}/users`);
+  const { data } = await client.get<Paginated<UserResponse>>("/users");
   return data;
 };

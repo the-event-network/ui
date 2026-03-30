@@ -1,13 +1,6 @@
-import axios from "axios";
-import { API_URL } from "@env";
-import getHeaders from "@/utils/getHeaders";
+import client from "./client";
 
 export default async (preferences: string[]) => {
-  const headers = await getHeaders();
-  const { status } = await axios.post(
-    `${API_URL}/users/preferences/`,
-    preferences,
-    headers,
-  );
+  const { status } = await client.post("/users/preferences/", preferences);
   return status;
 };

@@ -1,10 +1,7 @@
-import axios from "axios";
-import { API_URL } from "@env";
+import client from "./client";
 import EventForm from "@/interfaces/forms/Event";
-import getHeaders from "@/utils/getHeaders";
 
 export default async (eventData: EventForm) => {
-  const headers = await getHeaders();
-  const { data } = await axios.post(`${API_URL}/events`, eventData, headers);
+  const { data } = await client.post("/events", eventData);
   return data;
 };

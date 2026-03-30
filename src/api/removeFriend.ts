@@ -1,12 +1,8 @@
-import { API_URL } from "@env";
-import axios from "axios";
+import client from "./client";
 
 export default async (userId: string, friendId: string) => {
-  const { data } = await axios.put(
-    `${API_URL}/users/remove-friend/${friendId}`,
-    {
-      userId: userId,
-    },
-  );
+  const { data } = await client.put(`/users/remove-friend/${friendId}`, {
+    userId,
+  });
   return data;
 };
