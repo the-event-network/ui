@@ -3,9 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { Navbar } from "@/components/Navbar";
 import { SwiperComponent } from "@/components/SwiperComponent";
 import { MainEvent } from "@/components/MainEvent";
-import getAllEvents from "@/api/getAllEvents";
-import getUser from "@/api/getUser";
-import getEvent from "@/api/getEvent";
+import { getAllEvents, getEvent, getRecommendedEvents } from "@/services/event";
+import { getUser } from "@/services/user";
 import { useSelector, useDispatch } from "react-redux";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { setSelectedEvent, setAuthor } from "@/state/selectedEvent";
@@ -16,7 +15,6 @@ import EventResponse from "@/interfaces/responses/Event";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import handleError from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
-import getRecommendedEvents from "@/api/getRecommendedEvents";
 import { T } from "@/theme";
 
 export default function HomeScreen() {

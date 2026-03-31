@@ -1,5 +1,5 @@
 import * as Contacts from "expo-contacts";
-import getAllUsers from "@/api/getAllUsers";
+import { getAllUsers } from "@/services/user";
 
 const getContactNumbers = (data: Contacts.Contact[]) => {
   const phoneNumbers = [];

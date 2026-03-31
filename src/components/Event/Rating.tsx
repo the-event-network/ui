@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import StarRating from "react-native-star-rating-widget";
-import rateEvent from "@/api/rateEvent";
+import { rateEvent, getRating } from "@/services/event";
 import { View, Text, StyleSheet } from "react-native";
 import EventResponse from "@/interfaces/responses/Event";
-import getRating from "@/api/getRating";
 import handleError from "@/utils/handleError";
 import { toast } from "react-toastify";
 

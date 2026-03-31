@@ -8,8 +8,8 @@ import {
 } from "react-native";
 import { Navbar } from "@/components/Navbar";
 import MultipleDropdown from "@/components/MultipleDropdown";
-import getCategories from "@/api/getCategories";
-import addPreferences from "@/api/addPreferences";
+import { getCategories } from "@/services/category";
+import { addPreferences } from "@/services/user";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import fromResponsesToOptionSelect from "@/utils/category/fromResponsesToOptionSelect";

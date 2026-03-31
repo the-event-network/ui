@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import GenericButton from "@/components/GenericButton";
-import enroll from "@/api/enroll";
+import { enroll, discardUser } from "@/services/event";
 import { useDispatch, useSelector } from "react-redux";
-import discardUser from "@/api/discardUser";
 import EventResponse from "@/interfaces/responses/Event";
 import { addUserEvent, removeUserEvent } from "@/state/user";
 import handleError from "@/utils/handleError";

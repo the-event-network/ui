@@ -23,8 +23,8 @@ import RegisterSchema from "@/utils/schema/RegisterSchema";
 import InteractiveProfilePicture from "@/components/InteractiveProfilePicture";
 import UserForm from "@/interfaces/forms/User";
 import fromResponseToForm from "@/utils/user/fromResponseToForm";
-import editUser from "@/api/editUser";
-import uploadImage from "@/api/uploadImage";
+import { editUser } from "@/services/user";
+import { uploadImage } from "@/services/file";
 import { toast } from "react-toastify";
 import { T } from "@/theme";
 

@@ -12,7 +12,7 @@ import { RootState } from "@/state/store";
 import AppScrollView from "@/components/AppScrollView";
 import AppGradient from "@/components/AppGradient";
 import { useEffect, useState } from "react";
-import getOrganizerRating from "@/api/getOrganizerRating";
+import { getOrganizerRating } from "@/services/event";
 import { T } from "@/theme";
 
 export default function EventDetailScreen() {

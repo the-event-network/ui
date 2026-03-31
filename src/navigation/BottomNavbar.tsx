@@ -1,4 +1,4 @@
-import getEvent from "@/api/getEvent";
+import { getEvent } from "@/services/event";
 import { setAuthor, setSelectedEvent } from "@/state/selectedEvent";
 import handleError from "@/utils/handleError";
 import { ParamListBase, useNavigation } from "@react-navigation/native";

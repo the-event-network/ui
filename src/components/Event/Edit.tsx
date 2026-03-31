@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import GenericButton from "@/components/GenericButton";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
-import deleteEvent from "@/api/deleteEvent";
+import { deleteEvent } from "@/services/event";
 import { useDispatch, useSelector } from "react-redux";
 import EventResponse from "@/interfaces/responses/Event";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";

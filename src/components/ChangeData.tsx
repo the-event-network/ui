@@ -13,7 +13,7 @@ import { useFormikContext } from "formik";
 import UserForm from "@/interfaces/forms/User";
 import DatetimePicker from "./DatetimePicker";
 import getDateOnly from "@/utils/getDateOnly";
-import editUser from "@/api/editUser";
+import { editUser } from "@/services/user";
 import { useDispatch } from "react-redux";
 import { updateUser } from "@/state/user";
 import { toast } from "react-toastify";

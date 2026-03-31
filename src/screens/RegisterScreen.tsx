@@ -5,7 +5,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import handleError from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import GenericButton from "@/components/GenericButton";
-import createUser from "@/api/createUser";
+import { createUser } from "@/services/auth";
 import UserForm from "@/interfaces/forms/User";
 import AppGradient from "@/components/AppGradient";
 import { Formik } from "formik";
@@ -14,7 +14,7 @@ import RegisterSchema from "@/utils/schema/RegisterSchema";
 import TextField from "@/components/TextField";
 import DateField from "@/components/DateField";
 import ImageField from "@/components/ImageField";
-import uploadImage from "@/api/uploadImage";
+import { uploadImage } from "@/services/file";
 import { toast } from "react-toastify";
 import { T } from "@/theme";
 

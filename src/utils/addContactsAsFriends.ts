@@ -1,5 +1,4 @@
-import getUserFriends from "../api/getUserFriends";
-import addFriend from "../api/addFriend";
+import { getUserFriends, addFriend } from "@/services/user";
 import UserResponse from "@/interfaces/responses/User";
 import { fetchContacts } from "@/utils/fetchContacts";
 

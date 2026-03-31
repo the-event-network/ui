@@ -13,7 +13,7 @@ import { Navbar } from "../components/Navbar";
 import { Feather, AntDesign } from "@expo/vector-icons";
 import SingleContact from "../components/SingleContact";
 import { setSelectedContact } from "../state/selectedContact";
-import getAllUsers from "../api/getAllUsers";
+import { getAllUsers } from "@/services/user";
 import { RootState } from "@/state/store";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import UserResponse from "@/interfaces/responses/User";

@@ -1,13 +1,13 @@
 import { View, Text, StyleSheet } from "react-native";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
-import getUserEvents from "../api/getUserEvents";
+import { getUserEvents, getCreatedEvents } from "@/services/event";
 import { setCreatedEvents, setUser, setUserEvents } from "../state/user";
 import { Navbar } from "../components/Navbar";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import handleError from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
-import login from "@/api/login";
+import { login } from "@/services/auth";
 import AppGradient from "@/components/AppGradient";
 import { Formik } from "formik";
 import TextField from "@/components/TextField";
@@ -16,7 +16,6 @@ import LoginForm from "@/interfaces/forms/Login";
 import GenericButton from "@/components/GenericButton";
 import { setRefresh } from "@/state/common";
 import loginInitialValues from "@/common/loginInitialValues";
-import getPastEvents from "../api/getCreatedEvents";
 import { T } from "@/theme";
 
 export default function LoginScreen() {
@@ -36,7 +35,7 @@ export default function LoginScreen() {
       const { data: userEvents } = await getUserEvents();
       dispatch(setUserEvents(userEvents));
 
-      const { data: pastEvents } = await getPastEvents();
+      const { data: pastEvents } = await getCreatedEvents();
       dispatch(setCreatedEvents(pastEvents));
 
       dispatch(setRefresh());

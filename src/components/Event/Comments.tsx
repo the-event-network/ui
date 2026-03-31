@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Text, View, TouchableOpacity, StyleSheet } from "react-native";
 import GenericInput from "@/components/GenericInput";
 import { useDispatch } from "react-redux";
-import addComment from "@/api/addComment";
+import { addComment } from "@/services/comment";
 import { setComments } from "@/state/selectedEvent";
 import { Feather } from "@expo/vector-icons";
 import EventResponse from "@/interfaces/responses/Event";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import createNewUser from "../api/createUser";
-import getUserEvents from "../api/getUserEvents";
-import getUser from "../api/getUser";
+import { createUser, getGoogleUser } from "@/services/auth";
+import { getUserEvents } from "@/services/event";
+import { getUser } from "@/services/user";
 import { useDispatch } from "react-redux";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { setUser, setUserEvents } from "../state/user";
@@ -18,7 +18,6 @@ import axios from "axios";
 import GoogleUser from "@/interfaces/Google";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import handleError from "@/utils/handleError";
-import getGoogleUser from "@/api/getGoogleUser";
 import { SafeAreaView, StyleSheet, View } from "react-native";
 import GenericButton from "./GenericButton";
 
@@ -82,7 +81,7 @@ const GoogleSignInButton = () => {
         phone: "",
         birthdate: "",
       };
-      await createNewUser(userData);
+      await createUser(userData);
     } catch (err) {
       handleError(err);
     }
@@ -90,7 +89,7 @@ const GoogleSignInButton = () => {
 
   const handleLogin = async (username: string, password: string) => {
     try {
-      const jwtToken = await axios.post(`${API_URL}/users/login`, {
+      const jwtToken = await axios.post(`${API_URL}/auth/login`, {
         username: username,
         password: password,
       });

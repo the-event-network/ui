@@ -4,7 +4,7 @@ interface IImageResponse {
   imageUrl: string;
 }
 
-export default async (uri: string) => {
+export async function uploadImage(uri: string) {
   const response = await fetch(uri);
   const blob = await response.blob();
 
@@ -15,4 +15,4 @@ export default async (uri: string) => {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return data.imageUrl;
-};
+}
