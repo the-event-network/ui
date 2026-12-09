@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
 import {
   NavigationContainer,
   ParamListBase,
@@ -81,11 +82,18 @@ export default function AppNavigator() {
     };
   }, []);
 
+  // When the app is reverse-proxied under /app, links must keep that prefix.
+  // Standalone root, native and any other subpath keep the original linking.
+  const isAppSubpath =
+    Platform.OS === "web" &&
+    typeof window !== "undefined" &&
+    /^\/app(\/|$)/.test(window.location.pathname);
+
   const linking = {
-    prefixes: [],
+    prefixes: isAppSubpath ? ["/app/", "/app"] : [],
     config: {
       screens: {
-        home: "home",
+        home: isAppSubpath ? "" : "home",
         preferences: "preferences",
         "edit-event": "edit-event",
         profile: "profile",
