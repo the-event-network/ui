@@ -21,6 +21,42 @@ import ScreenStack from "./ScreenStack";
 
 const navigationRef = createNavigationContainerRef<ParamListBase>();
 
+/**
+ * React Navigation's web wrapper uses a route's `path` verbatim when present,
+ * bypassing our custom `getPathFromState`. Prefix those paths so deep links
+ * under `/app` keep the subpath. Already-prefixed paths are left untouched.
+ */
+function prefixAppPath(path: string): string {
+  if (/^\/app(\/|$)/.test(path)) return path;
+
+  const suffixIndex = path.search(/[?#]/);
+  const pathname = suffixIndex === -1 ? path : path.slice(0, suffixIndex);
+  const suffix = suffixIndex === -1 ? "" : path.slice(suffixIndex);
+
+  if (pathname === "/" || pathname === "") return `/app/${suffix}`;
+
+  return `/app${pathname.startsWith("/") ? "" : "/"}${pathname}${suffix}`;
+}
+
+function prefixRoutePaths(state: unknown): void {
+  if (!state || typeof state !== "object") return;
+
+  const routes = (state as { routes?: unknown }).routes;
+  if (!Array.isArray(routes)) return;
+
+  for (const route of routes) {
+    if (!route || typeof route !== "object") continue;
+
+    const record = route as { path?: unknown; state?: unknown };
+    if (typeof record.path === "string") {
+      record.path = prefixAppPath(record.path);
+    }
+    if (record.state) {
+      prefixRoutePaths(record.state);
+    }
+  }
+}
+
 export default function AppNavigator() {
   const dispatch = useDispatch();
   const { refresh, sessionExpired } = useSelector(
@@ -117,7 +153,9 @@ export default function AppNavigator() {
           // keep the /app prefix in the address bar on navigation.
           getStateFromPath: (path, config) => {
             const stripped = path.replace(/^\/app(?=\/|$)/, "") || "/";
-            return defaultGetStateFromPath(stripped, config);
+            const state = defaultGetStateFromPath(stripped, config);
+            prefixRoutePaths(state);
+            return state;
           },
           getPathFromState: (state, config) => {
             const path = defaultGetPathFromState(state, config);
