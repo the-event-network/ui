@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FloatingButton } from "../components/FloatingButton";
 import GenericInput from "../components/GenericInput";
 import { AntDesign } from "@expo/vector-icons";
@@ -19,9 +19,10 @@ import { setContacts } from "../state/contacts";
 import { RootState } from "@/state/store";
 import UserResponse from "@/interfaces/responses/User";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import handleError from "@/utils/handleError";
 import GenericButton from "@/components/GenericButton";
 import AppGradient from "@/components/AppGradient";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { T } from "@/theme";
 
 export default function ContactsScreen() {
@@ -33,22 +34,13 @@ export default function ContactsScreen() {
   const contacts = useSelector((state: RootState) => state.contacts);
 
   const fetchFriends = async () => {
-    try {
-      const { data } = await getUserFriends();
-      dispatch(setContacts(data));
-      setFilteredContacts(data);
-    } catch (err) {
-      handleError(err);
-    }
+    if (!user?.username) return;
+    const { data } = await getUserFriends();
+    dispatch(setContacts(data));
+    setFilteredContacts(data);
   };
 
-  useEffect(() => {
-    try {
-      fetchFriends();
-    } catch (err) {
-      handleError(err);
-    }
-  }, [user]);
+  const { loading, error, reload } = useResource(fetchFriends, [user]);
 
   const handleQueryChange = (text: string) => {
     setQuery(text);
@@ -68,45 +60,47 @@ export default function ContactsScreen() {
     <AppGradient style={styles.root}>
       <Navbar />
       {user?.username ? (
-        <View style={styles.content}>
-          <View style={styles.headerRow}>
-            <View style={styles.titleBlock}>
-              <Text style={styles.title}>Friends</Text>
-              <Text style={styles.count}>{filteredContacts.length}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={fetchFriends}
-              style={styles.refreshButton}
-            >
-              <AntDesign name="reload1" size={18} color={T.accent} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.searchRow}>
-            <GenericInput
-              value={query}
-              onChangeText={handleQueryChange}
-              placeholder="Search friends..."
-              customStyle={styles.searchInput}
-            />
-          </View>
-
-          <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-            {filteredContacts?.map((contact, i) => (
-              <TouchableOpacity
-                key={i}
-                style={styles.contactRow}
-                onPress={() => handleContactPress(contact)}
-              >
-                <SingleContact {...contact} />
+        <AsyncState loading={loading} error={error} onRetry={reload}>
+          <View style={styles.content}>
+            <View style={styles.headerRow}>
+              <View style={styles.titleBlock}>
+                <Text style={styles.title}>Friends</Text>
+                <Text style={styles.count}>{filteredContacts.length}</Text>
+              </View>
+              <TouchableOpacity onPress={reload} style={styles.refreshButton}>
+                <AntDesign name="reload1" size={18} color={T.accent} />
               </TouchableOpacity>
-            ))}
-            {filteredContacts.length === 0 && (
-              <Text style={styles.emptyText}>No friends found</Text>
-            )}
-          </ScrollView>
-          <FloatingButton />
-        </View>
+            </View>
+
+            <View style={styles.searchRow}>
+              <GenericInput
+                value={query}
+                onChangeText={handleQueryChange}
+                placeholder="Search friends..."
+                customStyle={styles.searchInput}
+              />
+            </View>
+
+            <ScrollView
+              style={styles.list}
+              showsVerticalScrollIndicator={false}
+            >
+              {filteredContacts?.map((contact, i) => (
+                <TouchableOpacity
+                  key={i}
+                  style={styles.contactRow}
+                  onPress={() => handleContactPress(contact)}
+                >
+                  <SingleContact {...contact} />
+                </TouchableOpacity>
+              ))}
+              {filteredContacts.length === 0 && (
+                <Text style={styles.emptyText}>No friends found</Text>
+              )}
+            </ScrollView>
+            <FloatingButton />
+          </View>
+        </AsyncState>
       ) : (
         <View style={styles.guestState}>
           <Text style={styles.guestTitle}>Sign in to see your friends</Text>

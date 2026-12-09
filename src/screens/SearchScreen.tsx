@@ -16,6 +16,8 @@ import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
 import { RootState } from "@/state/store";
 import SearchImage from "@/components/SearchImage";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { T } from "@/theme";
 
 export default function SearchScreen() {
@@ -53,17 +55,15 @@ export default function SearchScreen() {
   };
 
   const fetchData = async () => {
-    try {
-      const { data } = await getEvents();
-      setResults(data);
-    } catch (err) {
-      console.error(err);
-    }
+    const { data } = await getEvents();
+    return data;
   };
 
+  const { data, loading, error, reload } = useResource(fetchData, [refetch]);
+
   useEffect(() => {
-    fetchData();
-  }, [refetch]);
+    if (data) setResults(data);
+  }, [data]);
 
   return (
     <View style={styles.root}>
@@ -97,17 +97,19 @@ export default function SearchScreen() {
         </Formik>
 
         <View style={styles.resultsSection}>
-          <Text style={styles.resultsLabel}>
-            {results.length > 0 ? `${results.length} results` : "No results"}
-          </Text>
-          <AppScrollView
-            style={styles.scrollView}
-            contentContainerStyle={{ alignItems: "flex-start" }}
-          >
-            {results.map((item, index) => (
-              <SearchImage key={index} event={item} onPress={handlePress} />
-            ))}
-          </AppScrollView>
+          <AsyncState loading={loading} error={error} onRetry={reload}>
+            <Text style={styles.resultsLabel}>
+              {results.length > 0 ? `${results.length} results` : "No results"}
+            </Text>
+            <AppScrollView
+              style={styles.scrollView}
+              contentContainerStyle={{ alignItems: "flex-start" }}
+            >
+              {results.map((item, index) => (
+                <SearchImage key={index} event={item} onPress={handlePress} />
+              ))}
+            </AppScrollView>
+          </AsyncState>
         </View>
       </AppGradient>
     </View>

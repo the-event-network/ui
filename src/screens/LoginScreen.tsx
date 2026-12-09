@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { getUserEvents, getCreatedEvents } from "@/services/event";
 import { setCreatedEvents, setUser, setUserEvents } from "../state/user";
 import { Navbar } from "../components/Navbar";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import handleError from "@/utils/handleError";
+import { getLoginErrorMessage } from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import { login } from "@/services/auth";
 import AppGradient from "@/components/AppGradient";
@@ -14,22 +15,33 @@ import TextField from "@/components/TextField";
 import LoginSchema from "@/utils/schema/LoginSchema";
 import LoginForm from "@/interfaces/forms/Login";
 import GenericButton from "@/components/GenericButton";
-import { setRefresh } from "@/state/common";
+import { clearSessionExpired, setRefresh } from "@/state/common";
+import { RootState } from "@/state/store";
 import loginInitialValues from "@/common/loginInitialValues";
 import { T } from "@/theme";
 
 export default function LoginScreen() {
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+  const sessionExpired = useSelector(
+    (state: RootState) => state.common.sessionExpired,
+  );
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   const handleSignup = () => {
     navigation.navigate("register");
   };
 
   const handleLogin = async (values: LoginForm) => {
+    setLoginError(null);
+    dispatch(clearSessionExpired());
+
     try {
       const { user, token } = await login(values);
-      if (!token) return;
+      if (!token) {
+        setLoginError("Sign in failed. Please try again.");
+        return;
+      }
       dispatch(setUser(user));
 
       const { data: userEvents } = await getUserEvents();
@@ -41,7 +53,8 @@ export default function LoginScreen() {
       dispatch(setRefresh());
       navigation.navigate("home");
     } catch (err) {
-      handleError(err);
+      // Inline feedback so a failed sign-in is never silent (toasts are web-only).
+      setLoginError(getLoginErrorMessage(err));
     }
   };
 
@@ -58,11 +71,21 @@ export default function LoginScreen() {
             style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}
           >
+            {sessionExpired && (
+              <View style={styles.banner}>
+                <Text style={styles.bannerText}>
+                  Your session expired. Please sign in again.
+                </Text>
+              </View>
+            )}
+
             <View style={styles.header}>
               <Text style={styles.eyebrow}>Welcome back</Text>
               <Text style={styles.title}>Sign In</Text>
               <View style={styles.accentLine} />
             </View>
+
+            {loginError && <Text style={styles.errorText}>{loginError}</Text>}
 
             <View style={styles.form}>
               <TextField placeholder="Username" field="username" />
@@ -105,6 +128,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 40,
   },
+  banner: {
+    marginTop: 24,
+    backgroundColor: "rgba(232, 160, 32, 0.12)",
+    borderWidth: 1,
+    borderColor: T.borderAccent,
+    borderRadius: T.radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  bannerText: {
+    color: T.textAccent,
+    fontSize: 14,
+    lineHeight: 20,
+  },
   header: {
     marginTop: 32,
     marginBottom: 32,
@@ -129,6 +166,12 @@ const styles = StyleSheet.create({
     height: 3,
     backgroundColor: T.accent,
     borderRadius: 2,
+  },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 12,
   },
   form: {
     width: "100%",
