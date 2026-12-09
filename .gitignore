@@ -58,6 +58,10 @@ web-build/
 # Web
 dist/
 
+# Landing
+landing/node_modules/
+landing/dist/
+
 # Environment variables
 .env
 .env.production
