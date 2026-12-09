@@ -1,10 +1,8 @@
 import { StyleSheet, Switch, Text, View } from "react-native";
-import { useState, useEffect } from "react";
 import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import IOption from "@/interfaces/Option";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
 import handleError from "@/utils/handleError";
 import { editEvent } from "@/services/event";
@@ -18,6 +16,8 @@ import ImageField from "@/components/ImageField";
 import GenericButton from "@/components/GenericButton";
 import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/state/store";
 import { setRefetch } from "@/state/common";
@@ -30,20 +30,18 @@ export default function EditEventScreen() {
   const event = useSelector((state: RootState) => state.selectedEvent);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
-  const [categories, setCategories] = useState<IOption[]>([]);
 
   const fetchCategories = async () => {
-    try {
-      const { data } = await getCategories();
-      setCategories(fromResponsesToOptions(data));
-    } catch (err) {
-      handleError(err);
-    }
+    const { data } = await getCategories();
+    return fromResponsesToOptions(data);
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const {
+    data: categories = [],
+    loading,
+    error,
+    reload,
+  } = useResource(fetchCategories, []);
 
   const handleSubmit = async (values: EventForm) => {
     try {
@@ -66,71 +64,75 @@ export default function EditEventScreen() {
     <View style={styles.root}>
       <AppGradient style={styles.gradient}>
         <Navbar />
-        <Formik
-          initialValues={fromResponseToForm(event) as EventForm}
-          onSubmit={handleSubmit}
-        >
-          {({ handleSubmit: submit, values, setFieldValue }) => (
-            <AppScrollView
-              style={styles.scrollView}
-              contentContainerStyle={styles.scrollContent}
-            >
-              <View style={styles.header}>
-                <Text style={styles.eyebrow}>Edit event</Text>
-                <Text style={styles.title}>Save Changes</Text>
-                <View style={styles.accentLine} />
-              </View>
-
-              <View style={styles.form}>
-                <TextField placeholder="Title" field="title" />
-                <TextField placeholder="Description" field="description" />
-                <TextField placeholder="Location" field="location" />
-                <DateField placeholder="Start Date" field="start_date" />
-                <DateField placeholder="End Date" field="end_date" />
-                <ImageField placeholder="Cover Image" field="img" />
-                <View style={styles.row}>
-                  <View style={styles.halfField}>
-                    <TextField placeholder="Min Age" field="min_age" />
-                  </View>
-                  <View style={styles.halfField}>
-                    <TextField placeholder="Max Age" field="max_age" />
-                  </View>
+        <AsyncState loading={loading} error={error} onRetry={reload}>
+          <Formik
+            initialValues={fromResponseToForm(event) as EventForm}
+            onSubmit={handleSubmit}
+          >
+            {({ handleSubmit: submit, values, setFieldValue }) => (
+              <AppScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+              >
+                <View style={styles.header}>
+                  <Text style={styles.eyebrow}>Edit event</Text>
+                  <Text style={styles.title}>Save Changes</Text>
+                  <View style={styles.accentLine} />
                 </View>
-                <View style={styles.row}>
-                  <View style={styles.halfField}>
-                    <TextField placeholder="Min to Pay" field="min_to_pay" />
+
+                <View style={styles.form}>
+                  <TextField placeholder="Title" field="title" />
+                  <TextField placeholder="Description" field="description" />
+                  <TextField placeholder="Location" field="location" />
+                  <DateField placeholder="Start Date" field="start_date" />
+                  <DateField placeholder="End Date" field="end_date" />
+                  <ImageField placeholder="Cover Image" field="img" />
+                  <View style={styles.row}>
+                    <View style={styles.halfField}>
+                      <TextField placeholder="Min Age" field="min_age" />
+                    </View>
+                    <View style={styles.halfField}>
+                      <TextField placeholder="Max Age" field="max_age" />
+                    </View>
                   </View>
-                  <View style={styles.halfField}>
-                    <TextField
-                      placeholder="Total to Pay"
-                      field="total_to_pay"
+                  <View style={styles.row}>
+                    <View style={styles.halfField}>
+                      <TextField placeholder="Min to Pay" field="min_to_pay" />
+                    </View>
+                    <View style={styles.halfField}>
+                      <TextField
+                        placeholder="Total to Pay"
+                        field="total_to_pay"
+                      />
+                    </View>
+                  </View>
+                  <SelectField data={categories} field="category" />
+                  <TextField placeholder="Link to Pay" field="link_to_pay" />
+
+                  <View style={styles.toggleRow}>
+                    <Text style={styles.toggleLabel}>Private event</Text>
+                    <Switch
+                      value={values.private}
+                      onValueChange={(v: boolean) => {
+                        setFieldValue("private", v);
+                      }}
+                      trackColor={{ false: T.border, true: T.accentDim }}
+                      thumbColor={values.private ? T.accent : T.textMuted}
                     />
                   </View>
                 </View>
-                <SelectField data={categories} field="category" />
-                <TextField placeholder="Link to Pay" field="link_to_pay" />
 
-                <View style={styles.toggleRow}>
-                  <Text style={styles.toggleLabel}>Private event</Text>
-                  <Switch
-                    value={values.private}
-                    onValueChange={(v) => setFieldValue("private", v)}
-                    trackColor={{ false: T.border, true: T.accentDim }}
-                    thumbColor={values.private ? T.accent : T.textMuted}
+                <View style={styles.actions}>
+                  <GenericButton
+                    onPress={submit}
+                    text="Save Changes"
+                    buttonStyle={styles.primaryButton}
                   />
                 </View>
-              </View>
-
-              <View style={styles.actions}>
-                <GenericButton
-                  onPress={submit}
-                  text="Save Changes"
-                  buttonStyle={styles.primaryButton}
-                />
-              </View>
-            </AppScrollView>
-          )}
-        </Formik>
+              </AppScrollView>
+            )}
+          </Formik>
+        </AsyncState>
       </AppGradient>
     </View>
   );

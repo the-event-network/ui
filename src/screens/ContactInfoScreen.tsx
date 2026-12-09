@@ -13,6 +13,8 @@ import ProfilePicture from "../components/ProfilePicture";
 import { addFriend, removeFriend, getUserFriends } from "@/services/user";
 import { RootState } from "@/state/store";
 import handleError from "@/utils/handleError";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { T } from "@/theme";
 
 export default function ContactInfoScreen() {
@@ -20,7 +22,7 @@ export default function ContactInfoScreen() {
   const { _id, first_name, last_name, address, phone, username, email } =
     contact;
   const user = useSelector((state: RootState) => state.user);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [actionLoading, setActionLoading] = useState<boolean>(false);
   const [isFriend, setIsFriend] = useState<boolean>(true);
 
   const birthdate = contact?.birthdate?.split("-");
@@ -28,40 +30,43 @@ export default function ContactInfoScreen() {
     ? `${birthdate[2]?.split("T")[0]} / ${birthdate[1]} / ${birthdate[0]}`
     : null;
 
-  const isAlreadyFriend = async () => {
-    try {
-      const { data: friends } = await getUserFriends();
-      setIsFriend(friends.some((friend) => friend._id === contact._id));
-    } catch (err) {
-      handleError(err);
-    }
+  const fetchFriendStatus = async () => {
+    const { data: friends } = await getUserFriends();
+    return friends.some((friend) => friend._id === contact._id);
   };
 
+  const {
+    data: friendStatus,
+    loading,
+    error,
+    reload,
+  } = useResource(fetchFriendStatus, [user._id, contact._id]);
+
   useEffect(() => {
-    isAlreadyFriend();
-  }, [user._id, contact]);
+    if (friendStatus !== undefined) setIsFriend(friendStatus);
+  }, [friendStatus]);
 
   const handleAddFriend = async (friendId: string) => {
     try {
-      setLoading(true);
+      setActionLoading(true);
       await addFriend(friendId);
       setIsFriend(true);
     } catch (err) {
       handleError(err);
     } finally {
-      setLoading(false);
+      setActionLoading(false);
     }
   };
 
   const handleRemoveFriend = async (friendId: string) => {
     try {
-      setLoading(true);
+      setActionLoading(true);
       await removeFriend(user._id, friendId);
       setIsFriend(false);
     } catch (err) {
       handleError(err);
     } finally {
-      setLoading(false);
+      setActionLoading(false);
     }
   };
 
@@ -90,26 +95,26 @@ export default function ContactInfoScreen() {
         </View>
 
         <View style={styles.actions}>
-          {loading ? (
-            <GenericButton
-              text="Loading..."
-              buttonStyle={styles.ghostButton}
-              textStyle={{ color: T.textMuted }}
-            />
-          ) : isFriend ? (
-            <TouchableOpacity
-              style={styles.removeButton}
-              onPress={() => handleRemoveFriend(_id)}
-            >
-              <Text style={styles.removeButtonText}>Remove Friend</Text>
-            </TouchableOpacity>
-          ) : (
-            <GenericButton
-              text="Add Friend"
-              onPress={() => handleAddFriend(_id)}
-              buttonStyle={styles.addButton}
-            />
-          )}
+          <AsyncState
+            loading={loading || actionLoading}
+            error={error}
+            onRetry={reload}
+          >
+            {isFriend ? (
+              <TouchableOpacity
+                style={styles.removeButton}
+                onPress={() => handleRemoveFriend(_id)}
+              >
+                <Text style={styles.removeButtonText}>Remove Friend</Text>
+              </TouchableOpacity>
+            ) : (
+              <GenericButton
+                text="Add Friend"
+                onPress={() => handleAddFriend(_id)}
+                buttonStyle={styles.addButton}
+              />
+            )}
+          </AsyncState>
         </View>
       </ScrollView>
     </View>

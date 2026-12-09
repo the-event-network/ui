@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from "react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import GenericInput from "../components/GenericInput";
 import { Navbar } from "../components/Navbar";
@@ -17,12 +17,12 @@ import { getAllUsers } from "@/services/user";
 import { RootState } from "@/state/store";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import UserResponse from "@/interfaces/responses/User";
-import handleError from "@/utils/handleError";
 import AppGradient from "@/components/AppGradient";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { T } from "@/theme";
 
 export default function AddContactScreen() {
-  const [contacts, setContacts] = useState<UserResponse[]>([]);
   const [query, setQuery] = useState("");
   const [filteredContacts, setFilteredContacts] = useState<UserResponse[]>([]);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
@@ -30,6 +30,16 @@ export default function AddContactScreen() {
   const selectedContact = useSelector(
     (state: RootState) => state.selectedContact,
   );
+
+  const {
+    data: contacts = [],
+    loading,
+    error,
+    reload,
+  } = useResource(async () => {
+    const { data } = await getAllUsers();
+    return data;
+  }, []);
 
   const handleBack = () => {
     navigation.navigate("contacts");
@@ -51,19 +61,6 @@ export default function AddContactScreen() {
     dispatch(setSelectedContact(contact));
     navigation.navigate("contact-info", { selectedContact });
   };
-
-  const fetchUsers = async () => {
-    try {
-      const { data } = await getAllUsers();
-      setContacts(data);
-    } catch (err) {
-      handleError(err);
-    }
-  };
-
-  useEffect(() => {
-    fetchUsers();
-  }, []);
 
   return (
     <AppGradient style={styles.root}>
@@ -91,26 +88,31 @@ export default function AddContactScreen() {
           </TouchableOpacity>
         </View>
 
-        {filteredContacts.length > 0 ? (
-          <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-            {filteredContacts.map((contact, i) => (
-              <TouchableOpacity
-                key={i}
-                style={styles.contactRow}
-                onPress={() => handleContactPress(contact)}
-              >
-                <SingleContact {...contact} />
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>Find someone</Text>
-            <Text style={styles.emptyText}>
-              Search by username and tap the arrow to see results
-            </Text>
-          </View>
-        )}
+        <AsyncState loading={loading} error={error} onRetry={reload}>
+          {filteredContacts.length > 0 ? (
+            <ScrollView
+              style={styles.list}
+              showsVerticalScrollIndicator={false}
+            >
+              {filteredContacts.map((contact, i) => (
+                <TouchableOpacity
+                  key={i}
+                  style={styles.contactRow}
+                  onPress={() => handleContactPress(contact)}
+                >
+                  <SingleContact {...contact} />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>Find someone</Text>
+              <Text style={styles.emptyText}>
+                Search by username and tap the arrow to see results
+              </Text>
+            </View>
+          )}
+        </AsyncState>
       </View>
     </AppGradient>
   );

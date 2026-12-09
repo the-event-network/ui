@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   TouchableOpacity,
   View,
@@ -18,7 +18,8 @@ import { setRefetch } from "@/state/common";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/state/store";
 import AppGradient from "@/components/AppGradient";
-import IOptionSelect from "@/interfaces/OptionSelect";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { T } from "@/theme";
 
 export default function PreferencesScreen() {
@@ -26,7 +27,6 @@ export default function PreferencesScreen() {
   const [selected, setSelected] = useState<string[]>(
     user.preferences?.map((p) => p._id) ?? [],
   );
-  const [categories, setCategories] = useState<IOptionSelect[]>([]);
 
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const { refetch } = useSelector((state: RootState) => state.common);
@@ -34,12 +34,15 @@ export default function PreferencesScreen() {
 
   const fetchCategories = async () => {
     const { data } = await getCategories();
-    setCategories(fromResponsesToOptionSelect(data));
+    return fromResponsesToOptionSelect(data);
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, [refetch]);
+  const {
+    data: categories = [],
+    loading,
+    error,
+    reload,
+  } = useResource(fetchCategories, [refetch]);
 
   const handleSubmit = async () => {
     try {
@@ -68,14 +71,21 @@ export default function PreferencesScreen() {
         </View>
 
         <View style={styles.controlsBlock}>
-          <MultipleDropdown
-            data={categories}
-            selectedValues={selected}
-            onSelect={(selectedValues: string[]) => setSelected(selectedValues)}
-          />
-          <TouchableOpacity onPress={handleSubmit} style={styles.primaryButton}>
-            <Text style={styles.primaryButtonText}>Save Preferences</Text>
-          </TouchableOpacity>
+          <AsyncState loading={loading} error={error} onRetry={reload}>
+            <MultipleDropdown
+              data={categories}
+              selectedValues={selected}
+              onSelect={(selectedValues: string[]) =>
+                setSelected(selectedValues)
+              }
+            />
+            <TouchableOpacity
+              onPress={handleSubmit}
+              style={styles.primaryButton}
+            >
+              <Text style={styles.primaryButtonText}>Save Preferences</Text>
+            </TouchableOpacity>
+          </AsyncState>
         </View>
       </ScrollView>
     </AppGradient>

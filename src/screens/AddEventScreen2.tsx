@@ -1,10 +1,8 @@
 import { StyleSheet, View, Text } from "react-native";
-import { useState, useEffect } from "react";
 import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import IOption from "@/interfaces/Option";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
 import handleError from "@/utils/handleError";
 import { createEvent } from "@/services/event";
@@ -19,6 +17,8 @@ import eventInitialValues from "@/common/eventInitialValues";
 import GenericButton from "@/components/GenericButton";
 import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { toast } from "react-toastify";
 import { T } from "@/theme";
 
@@ -31,7 +31,6 @@ interface IAddEventScreen2Props {
 export default function AddEventScreen2({
   route = { params: eventInitialValues },
 }: IAddEventScreen2Props) {
-  const [categories, setCategories] = useState<IOption[]>([]);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
 
   const submitEvent = async (values: EventForm) => {
@@ -49,17 +48,16 @@ export default function AddEventScreen2({
   };
 
   const fetchCategories = async () => {
-    try {
-      const { data } = await getCategories();
-      setCategories(fromResponsesToOptions(data));
-    } catch (err) {
-      handleError(err);
-    }
+    const { data } = await getCategories();
+    return fromResponsesToOptions(data);
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const {
+    data: categories = [],
+    loading,
+    error,
+    reload,
+  } = useResource(fetchCategories, []);
 
   const handleBack = () => {
     navigation.navigate("add-event");
@@ -69,57 +67,59 @@ export default function AddEventScreen2({
     <View style={styles.root}>
       <AppGradient style={styles.gradient}>
         <Navbar />
-        <Formik
-          initialValues={route.params}
-          validationSchema={AddEventSchema2}
-          onSubmit={submitEvent}
-        >
-          {({ handleSubmit }) => (
-            <AppScrollView
-              style={styles.scrollView}
-              contentContainerStyle={styles.scrollContent}
-            >
-              <View style={styles.header}>
-                <BackArrow onPress={handleBack} />
-                <Text style={styles.step}>Step 2 of 2</Text>
-                <Text style={styles.title}>Event Details</Text>
-                <View style={styles.accentLine} />
-              </View>
-
-              <View style={styles.form}>
-                <View style={styles.row}>
-                  <View style={styles.halfField}>
-                    <TextField placeholder="Min Age" field="min_age" />
-                  </View>
-                  <View style={styles.halfField}>
-                    <TextField placeholder="Max Age" field="max_age" />
-                  </View>
+        <AsyncState loading={loading} error={error} onRetry={reload}>
+          <Formik
+            initialValues={route.params}
+            validationSchema={AddEventSchema2}
+            onSubmit={submitEvent}
+          >
+            {({ handleSubmit }) => (
+              <AppScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+              >
+                <View style={styles.header}>
+                  <BackArrow onPress={handleBack} />
+                  <Text style={styles.step}>Step 2 of 2</Text>
+                  <Text style={styles.title}>Event Details</Text>
+                  <View style={styles.accentLine} />
                 </View>
-                <View style={styles.row}>
-                  <View style={styles.halfField}>
-                    <TextField placeholder="Min to Pay" field="min_to_pay" />
-                  </View>
-                  <View style={styles.halfField}>
-                    <TextField
-                      placeholder="Total to Pay"
-                      field="total_to_pay"
-                    />
-                  </View>
-                </View>
-                <SelectField data={categories} field="category" />
-                <TextField placeholder="Link to Pay" field="link_to_pay" />
-              </View>
 
-              <View style={styles.actions}>
-                <GenericButton
-                  onPress={handleSubmit}
-                  text="Publish Event"
-                  buttonStyle={styles.primaryButton}
-                />
-              </View>
-            </AppScrollView>
-          )}
-        </Formik>
+                <View style={styles.form}>
+                  <View style={styles.row}>
+                    <View style={styles.halfField}>
+                      <TextField placeholder="Min Age" field="min_age" />
+                    </View>
+                    <View style={styles.halfField}>
+                      <TextField placeholder="Max Age" field="max_age" />
+                    </View>
+                  </View>
+                  <View style={styles.row}>
+                    <View style={styles.halfField}>
+                      <TextField placeholder="Min to Pay" field="min_to_pay" />
+                    </View>
+                    <View style={styles.halfField}>
+                      <TextField
+                        placeholder="Total to Pay"
+                        field="total_to_pay"
+                      />
+                    </View>
+                  </View>
+                  <SelectField data={categories} field="category" />
+                  <TextField placeholder="Link to Pay" field="link_to_pay" />
+                </View>
+
+                <View style={styles.actions}>
+                  <GenericButton
+                    onPress={handleSubmit}
+                    text="Publish Event"
+                    buttonStyle={styles.primaryButton}
+                  />
+                </View>
+              </AppScrollView>
+            )}
+          </Formik>
+        </AsyncState>
       </AppGradient>
     </View>
   );

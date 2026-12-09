@@ -21,7 +21,7 @@ const DatetimePickerWeb = ({
           showTime={!dateOnly}
           showSecond={false}
           onChange={(date) => {
-            setFieldValue(field, date.toISOString());
+            if (date) setFieldValue(field, date.toISOString());
           }}
           format={dateOnly ? "DD/MM/YYYY" : "DD/MM/YYYY HH:mm:ss"}
           readOnly={readOnly}

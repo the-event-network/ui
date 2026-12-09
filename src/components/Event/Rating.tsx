@@ -5,6 +5,8 @@ import { View, Text, StyleSheet } from "react-native";
 import EventResponse from "@/interfaces/responses/Event";
 import handleError from "@/utils/handleError";
 import { toast } from "react-toastify";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 
 interface IRatingProps {
   event: EventResponse;
@@ -13,11 +15,14 @@ interface IRatingProps {
 export default ({ event }: IRatingProps) => {
   const [rating, setRating] = useState<number>(0);
 
+  const { data, loading, error, reload } = useResource(async () => {
+    const { rating: current } = await getRating(event._id);
+    return current ?? 0;
+  }, [event._id]);
+
   useEffect(() => {
-    getRating(event._id)
-      .then(({ rating }) => setRating(rating ?? 0))
-      .catch(handleError);
-  }, []);
+    if (data !== undefined) setRating(data);
+  }, [data]);
 
   const handleRating = async (newRating: number) => {
     if (!event._id) return;
@@ -31,10 +36,12 @@ export default ({ event }: IRatingProps) => {
   };
 
   return (
-    <View style={styles.input}>
-      <Text style={styles.text}>Your rating:</Text>
-      <StarRating rating={rating} onChange={handleRating} />
-    </View>
+    <AsyncState loading={loading} error={error} onRetry={reload}>
+      <View style={styles.input}>
+        <Text style={styles.text}>Your rating:</Text>
+        <StarRating rating={rating} onChange={handleRating} />
+      </View>
+    </AsyncState>
   );
 };
 
