@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Navbar } from "@/components/Navbar";
 import { SwiperComponent } from "@/components/SwiperComponent";
@@ -13,7 +12,11 @@ import { setEvents } from "@/state/events";
 import { RootState } from "@/state/store";
 import EventResponse from "@/interfaces/responses/Event";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import handleError from "@/utils/handleError";
+import { isTokenExpired } from "@/utils/token";
+import { useResource } from "@/hooks/useResource";
+import AsyncState from "@/components/AsyncState";
 import AppScrollView from "@/components/AppScrollView";
 import { T } from "@/theme";
 
@@ -36,80 +39,74 @@ export default function HomeScreen() {
     }
   };
 
-  const fetchUser = async () => {
-    try {
-      return await getUser();
-    } catch {
+  const fetchData = async () => {
+    const token = await AsyncStorage.getItem("token");
+    if (!token || isTokenExpired(token)) {
+      const { data: evts } = await getAllEvents();
+      dispatch(setEvents(evts));
       return;
     }
-  };
 
-  const fetchData = async () => {
-    try {
-      const userData = await fetchUser();
-      if (!userData) {
-        const { data: evts } = await getAllEvents();
-        dispatch(setEvents(evts));
-        return;
-      }
-      dispatch(setUser(userData));
+    const userData = await getUser();
+    dispatch(setUser(userData));
 
-      if (userData.preferences[0]) {
-        const { data: recommendedEvents } = await getRecommendedEvents();
-        dispatch(setRecommendedEvents(recommendedEvents));
-      }
-    } catch (err) {
-      handleError(err);
+    if (userData.preferences?.[0]) {
+      const { data: recommendedEvents } = await getRecommendedEvents();
+      dispatch(setRecommendedEvents(recommendedEvents));
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, [refetch]);
+  const { loading, error, reload } = useResource(fetchData, [refetch]);
 
   return (
     <View style={styles.screen}>
       <Navbar />
       <AppScrollView contentContainerStyle={styles.scrollContent}>
-        {events[0] && (
-          <MainEvent event={events[0]} title="Featured" onPress={handlePress} />
-        )}
+        <AsyncState loading={loading} error={error} onRetry={reload}>
+          {events[0] && (
+            <MainEvent
+              event={events[0]}
+              title="Featured"
+              onPress={handlePress}
+            />
+          )}
 
-        {user._id ? (
-          <View style={styles.sections}>
-            <SectionHeader label="Recommended" />
-            {user.recommendedEvents?.[0] ? (
-              <SwiperComponent
-                events={user.recommendedEvents}
-                onPress={handlePress}
-              />
-            ) : (
-              <Text style={styles.emptyText}>No recommendations yet</Text>
-            )}
+          {user._id ? (
+            <View style={styles.sections}>
+              <SectionHeader label="Recommended" />
+              {user.recommendedEvents?.[0] ? (
+                <SwiperComponent
+                  events={user.recommendedEvents}
+                  onPress={handlePress}
+                />
+              ) : (
+                <Text style={styles.emptyText}>No recommendations yet</Text>
+              )}
 
-            <SectionHeader label="My Events" />
-            {user.events?.[0] ? (
-              <SwiperComponent events={user.events} onPress={handlePress} />
-            ) : (
-              <Text style={styles.emptyText}>No enrolled events</Text>
-            )}
+              <SectionHeader label="My Events" />
+              {user.events?.[0] ? (
+                <SwiperComponent events={user.events} onPress={handlePress} />
+              ) : (
+                <Text style={styles.emptyText}>No enrolled events</Text>
+              )}
 
-            <SectionHeader label="Created" />
-            {user.createdEvents?.[0] ? (
-              <SwiperComponent
-                events={user.createdEvents}
-                onPress={handlePress}
-              />
-            ) : (
-              <Text style={styles.emptyText}>No created events</Text>
-            )}
-          </View>
-        ) : (
-          <View style={styles.sections}>
-            <SectionHeader label="All Events" />
-            <SwiperComponent events={events} onPress={handlePress} />
-          </View>
-        )}
+              <SectionHeader label="Created" />
+              {user.createdEvents?.[0] ? (
+                <SwiperComponent
+                  events={user.createdEvents}
+                  onPress={handlePress}
+                />
+              ) : (
+                <Text style={styles.emptyText}>No created events</Text>
+              )}
+            </View>
+          ) : (
+            <View style={styles.sections}>
+              <SectionHeader label="All Events" />
+              <SwiperComponent events={events} onPress={handlePress} />
+            </View>
+          )}
+        </AsyncState>
       </AppScrollView>
     </View>
   );

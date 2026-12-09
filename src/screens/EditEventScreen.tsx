@@ -1,10 +1,8 @@
 import { StyleSheet, Switch, Text, View } from "react-native";
-import { useState, useEffect } from "react";
 import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import IOption from "@/interfaces/Option";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
 import handleError from "@/utils/handleError";
 import { editEvent } from "@/services/event";
@@ -18,6 +16,8 @@ import ImageField from "@/components/ImageField";
 import GenericButton from "@/components/GenericButton";
 import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/state/store";
 import { setRefetch } from "@/state/common";
@@ -30,20 +30,18 @@ export default function EditEventScreen() {
   const event = useSelector((state: RootState) => state.selectedEvent);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
-  const [categories, setCategories] = useState<IOption[]>([]);
 
   const fetchCategories = async () => {
-    try {
-      const { data } = await getCategories();
-      setCategories(fromResponsesToOptions(data));
-    } catch (err) {
-      handleError(err);
-    }
+    const { data } = await getCategories();
+    return fromResponsesToOptions(data);
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const {
+    data: categories = [],
+    loading,
+    error,
+    reload,
+  } = useResource(fetchCategories, []);
 
   const handleSubmit = async (values: EventForm) => {
     try {
@@ -107,14 +105,18 @@ export default function EditEventScreen() {
                     />
                   </View>
                 </View>
-                <SelectField data={categories} field="category" />
+                <AsyncState loading={loading} error={error} onRetry={reload}>
+                  <SelectField data={categories} field="category" />
+                </AsyncState>
                 <TextField placeholder="Link to Pay" field="link_to_pay" />
 
                 <View style={styles.toggleRow}>
                   <Text style={styles.toggleLabel}>Private event</Text>
                   <Switch
                     value={values.private}
-                    onValueChange={(v) => setFieldValue("private", v)}
+                    onValueChange={(v: boolean) => {
+                      setFieldValue("private", v);
+                    }}
                     trackColor={{ false: T.border, true: T.accentDim }}
                     thumbColor={values.private ? T.accent : T.textMuted}
                   />

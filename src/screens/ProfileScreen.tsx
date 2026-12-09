@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import LoginScreen from "./LoginScreen";
 import { clearUser, updateUser } from "../state/user";
+import { clearSessionExpired } from "../state/common";
 import { ChangeData } from "../components/ChangeData";
 import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
@@ -36,9 +37,10 @@ export default function ProfileScreen() {
   const isDesktop = width >= 768;
   const boxWidth = isDesktop ? "80%" : "100%";
 
-  const handleLogout = () => {
-    AsyncStorage.removeItem("token");
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem("token");
     dispatch(clearUser());
+    dispatch(clearSessionExpired());
   };
 
   const handlePreferences = () => {

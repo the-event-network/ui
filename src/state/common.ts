@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   refetch: false,
   refresh: false,
+  sessionExpired: false,
 };
 
 const commonSlice = createSlice({
@@ -11,8 +12,15 @@ const commonSlice = createSlice({
   reducers: {
     setRefetch: (state) => ({ ...state, refetch: !state.refetch }),
     setRefresh: (state) => ({ ...state, refresh: !state.refresh }),
+    setSessionExpired: (state) => ({ ...state, sessionExpired: true }),
+    clearSessionExpired: (state) => ({ ...state, sessionExpired: false }),
   },
 });
 
-export const { setRefetch, setRefresh } = commonSlice.actions;
+export const {
+  setRefetch,
+  setRefresh,
+  setSessionExpired,
+  clearSessionExpired,
+} = commonSlice.actions;
 export default commonSlice.reducer;

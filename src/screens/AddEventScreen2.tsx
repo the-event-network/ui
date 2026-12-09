@@ -1,10 +1,8 @@
 import { StyleSheet, View, Text } from "react-native";
-import { useState, useEffect } from "react";
 import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import IOption from "@/interfaces/Option";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
 import handleError from "@/utils/handleError";
 import { createEvent } from "@/services/event";
@@ -19,6 +17,8 @@ import eventInitialValues from "@/common/eventInitialValues";
 import GenericButton from "@/components/GenericButton";
 import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
+import AsyncState from "@/components/AsyncState";
+import { useResource } from "@/hooks/useResource";
 import { toast } from "react-toastify";
 import { T } from "@/theme";
 
@@ -31,7 +31,6 @@ interface IAddEventScreen2Props {
 export default function AddEventScreen2({
   route = { params: eventInitialValues },
 }: IAddEventScreen2Props) {
-  const [categories, setCategories] = useState<IOption[]>([]);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
 
   const submitEvent = async (values: EventForm) => {
@@ -49,17 +48,16 @@ export default function AddEventScreen2({
   };
 
   const fetchCategories = async () => {
-    try {
-      const { data } = await getCategories();
-      setCategories(fromResponsesToOptions(data));
-    } catch (err) {
-      handleError(err);
-    }
+    const { data } = await getCategories();
+    return fromResponsesToOptions(data);
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const {
+    data: categories = [],
+    loading,
+    error,
+    reload,
+  } = useResource(fetchCategories, []);
 
   const handleBack = () => {
     navigation.navigate("add-event");
@@ -106,7 +104,9 @@ export default function AddEventScreen2({
                     />
                   </View>
                 </View>
-                <SelectField data={categories} field="category" />
+                <AsyncState loading={loading} error={error} onRetry={reload}>
+                  <SelectField data={categories} field="category" />
+                </AsyncState>
                 <TextField placeholder="Link to Pay" field="link_to_pay" />
               </View>
 
