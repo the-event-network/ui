@@ -6,6 +6,7 @@
     "start": "npx expo start -c --port 3000",
     "build:android": "eas build -p android --profile preview",
     "build:web": "npx expo export --platform web",
+    "build:combined": "node scripts/build-combined.mjs",
     "ios": "npx expo run:ios --port 3000",
     "web": "npx expo start -c --web --port 3000",
     "android": "expo run:android",
