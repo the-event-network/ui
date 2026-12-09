@@ -120,11 +120,19 @@ async function probeSession(): Promise<boolean> {
   }
 }
 
+function isAuthEndpoint(config?: InternalAxiosRequestConfig): boolean {
+  const rawUrl = (config?.url ?? "").split("?")[0];
+  return /\/auth\/(login|signup)\b/.test(rawUrl);
+}
+
 async function handleSessionFailure(
   response: AxiosResponse,
   config?: InternalAxiosRequestConfig,
 ): Promise<boolean> {
   if (!config || config.__sessionProbe) return false;
+  // A failed credential check on login/signup is not a dead session: never
+  // wipe a live session (the request interceptor may have attached its token).
+  if (isAuthEndpoint(config)) return false;
   if (!hasAuthorization(config)) return false;
 
   const status = response.status;

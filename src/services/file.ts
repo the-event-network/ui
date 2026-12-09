@@ -37,7 +37,11 @@ export async function uploadImage(uri: string) {
     );
     return data.imageUrl;
   } catch (error) {
-    if (!isProxyUploadFailure(error) || !API_URL) throw error;
+    // Native already talks to API_URL directly, so a fallback would re-upload
+    // the same bytes to the same endpoint. Only the web proxy gets ONE retry.
+    if (Platform.OS !== "web" || !isProxyUploadFailure(error) || !API_URL) {
+      throw error;
+    }
 
     // Single fallback to the API origin when the same-origin proxy cannot
     // carry the multipart request. Never retried more than once.

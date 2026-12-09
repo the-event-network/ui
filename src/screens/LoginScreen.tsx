@@ -6,7 +6,7 @@ import { getUserEvents, getCreatedEvents } from "@/services/event";
 import { setCreatedEvents, setUser, setUserEvents } from "../state/user";
 import { Navbar } from "../components/Navbar";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { getErrorMessage } from "@/utils/handleError";
+import { getLoginErrorMessage } from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import { login } from "@/services/auth";
 import AppGradient from "@/components/AppGradient";
@@ -54,7 +54,7 @@ export default function LoginScreen() {
       navigation.navigate("home");
     } catch (err) {
       // Inline feedback so a failed sign-in is never silent (toasts are web-only).
-      setLoginError(getErrorMessage(err));
+      setLoginError(getLoginErrorMessage(err));
     }
   };
 

@@ -41,6 +41,21 @@ export function getErrorMessage(error: unknown): string {
   return FALLBACK_MESSAGE;
 }
 
+export function getLoginErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error) && error.response?.status === 401) {
+    const data: unknown = error.response.data;
+    if (
+      data &&
+      typeof data === "object" &&
+      typeof (data as { message?: unknown }).message === "string"
+    ) {
+      return (data as { message: string }).message;
+    }
+    return "Invalid username or password.";
+  }
+  return getErrorMessage(error);
+}
+
 export interface HandleErrorOptions {
   /**
    * Opt-in silence for callers that know the session-expiry banner already
