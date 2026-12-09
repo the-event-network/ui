@@ -4,6 +4,9 @@ import {
   NavigationContainer,
   ParamListBase,
   createNavigationContainerRef,
+  getPathFromState as defaultGetPathFromState,
+  getStateFromPath as defaultGetStateFromPath,
+  type LinkingOptions,
 } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -89,7 +92,7 @@ export default function AppNavigator() {
     typeof window !== "undefined" &&
     /^\/app(\/|$)/.test(window.location.pathname);
 
-  const linking = {
+  const linking: LinkingOptions<ParamListBase> = {
     prefixes: isAppSubpath ? ["/app/", "/app"] : [],
     config: {
       screens: {
@@ -108,6 +111,20 @@ export default function AppNavigator() {
         contacts: "contacts",
       },
     },
+    ...(isAppSubpath
+      ? {
+          // Web ignores `prefixes`; these custom helpers are the only way to
+          // keep the /app prefix in the address bar on navigation.
+          getStateFromPath: (path, config) => {
+            const stripped = path.replace(/^\/app(?=\/|$)/, "") || "/";
+            return defaultGetStateFromPath(stripped, config);
+          },
+          getPathFromState: (state, config) => {
+            const path = defaultGetPathFromState(state, config);
+            return path === "/" ? "/app/" : "/app" + path;
+          },
+        }
+      : {}),
   };
 
   return (
