@@ -64,75 +64,75 @@ export default function EditEventScreen() {
     <View style={styles.root}>
       <AppGradient style={styles.gradient}>
         <Navbar />
-        <AsyncState loading={loading} error={error} onRetry={reload}>
-          <Formik
-            initialValues={fromResponseToForm(event) as EventForm}
-            onSubmit={handleSubmit}
-          >
-            {({ handleSubmit: submit, values, setFieldValue }) => (
-              <AppScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
-              >
-                <View style={styles.header}>
-                  <Text style={styles.eyebrow}>Edit event</Text>
-                  <Text style={styles.title}>Save Changes</Text>
-                  <View style={styles.accentLine} />
+        <Formik
+          initialValues={fromResponseToForm(event) as EventForm}
+          onSubmit={handleSubmit}
+        >
+          {({ handleSubmit: submit, values, setFieldValue }) => (
+            <AppScrollView
+              style={styles.scrollView}
+              contentContainerStyle={styles.scrollContent}
+            >
+              <View style={styles.header}>
+                <Text style={styles.eyebrow}>Edit event</Text>
+                <Text style={styles.title}>Save Changes</Text>
+                <View style={styles.accentLine} />
+              </View>
+
+              <View style={styles.form}>
+                <TextField placeholder="Title" field="title" />
+                <TextField placeholder="Description" field="description" />
+                <TextField placeholder="Location" field="location" />
+                <DateField placeholder="Start Date" field="start_date" />
+                <DateField placeholder="End Date" field="end_date" />
+                <ImageField placeholder="Cover Image" field="img" />
+                <View style={styles.row}>
+                  <View style={styles.halfField}>
+                    <TextField placeholder="Min Age" field="min_age" />
+                  </View>
+                  <View style={styles.halfField}>
+                    <TextField placeholder="Max Age" field="max_age" />
+                  </View>
                 </View>
-
-                <View style={styles.form}>
-                  <TextField placeholder="Title" field="title" />
-                  <TextField placeholder="Description" field="description" />
-                  <TextField placeholder="Location" field="location" />
-                  <DateField placeholder="Start Date" field="start_date" />
-                  <DateField placeholder="End Date" field="end_date" />
-                  <ImageField placeholder="Cover Image" field="img" />
-                  <View style={styles.row}>
-                    <View style={styles.halfField}>
-                      <TextField placeholder="Min Age" field="min_age" />
-                    </View>
-                    <View style={styles.halfField}>
-                      <TextField placeholder="Max Age" field="max_age" />
-                    </View>
+                <View style={styles.row}>
+                  <View style={styles.halfField}>
+                    <TextField placeholder="Min to Pay" field="min_to_pay" />
                   </View>
-                  <View style={styles.row}>
-                    <View style={styles.halfField}>
-                      <TextField placeholder="Min to Pay" field="min_to_pay" />
-                    </View>
-                    <View style={styles.halfField}>
-                      <TextField
-                        placeholder="Total to Pay"
-                        field="total_to_pay"
-                      />
-                    </View>
-                  </View>
-                  <SelectField data={categories} field="category" />
-                  <TextField placeholder="Link to Pay" field="link_to_pay" />
-
-                  <View style={styles.toggleRow}>
-                    <Text style={styles.toggleLabel}>Private event</Text>
-                    <Switch
-                      value={values.private}
-                      onValueChange={(v: boolean) => {
-                        setFieldValue("private", v);
-                      }}
-                      trackColor={{ false: T.border, true: T.accentDim }}
-                      thumbColor={values.private ? T.accent : T.textMuted}
+                  <View style={styles.halfField}>
+                    <TextField
+                      placeholder="Total to Pay"
+                      field="total_to_pay"
                     />
                   </View>
                 </View>
+                <AsyncState loading={loading} error={error} onRetry={reload}>
+                  <SelectField data={categories} field="category" />
+                </AsyncState>
+                <TextField placeholder="Link to Pay" field="link_to_pay" />
 
-                <View style={styles.actions}>
-                  <GenericButton
-                    onPress={submit}
-                    text="Save Changes"
-                    buttonStyle={styles.primaryButton}
+                <View style={styles.toggleRow}>
+                  <Text style={styles.toggleLabel}>Private event</Text>
+                  <Switch
+                    value={values.private}
+                    onValueChange={(v: boolean) => {
+                      setFieldValue("private", v);
+                    }}
+                    trackColor={{ false: T.border, true: T.accentDim }}
+                    thumbColor={values.private ? T.accent : T.textMuted}
                   />
                 </View>
-              </AppScrollView>
-            )}
-          </Formik>
-        </AsyncState>
+              </View>
+
+              <View style={styles.actions}>
+                <GenericButton
+                  onPress={submit}
+                  text="Save Changes"
+                  buttonStyle={styles.primaryButton}
+                />
+              </View>
+            </AppScrollView>
+          )}
+        </Formik>
       </AppGradient>
     </View>
   );

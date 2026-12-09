@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -5,7 +6,7 @@ import { getUserEvents, getCreatedEvents } from "@/services/event";
 import { setCreatedEvents, setUser, setUserEvents } from "../state/user";
 import { Navbar } from "../components/Navbar";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import handleError from "@/utils/handleError";
+import { getErrorMessage } from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import { login } from "@/services/auth";
 import AppGradient from "@/components/AppGradient";
@@ -25,15 +26,22 @@ export default function LoginScreen() {
   const sessionExpired = useSelector(
     (state: RootState) => state.common.sessionExpired,
   );
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   const handleSignup = () => {
     navigation.navigate("register");
   };
 
   const handleLogin = async (values: LoginForm) => {
+    setLoginError(null);
+    dispatch(clearSessionExpired());
+
     try {
       const { user, token } = await login(values);
-      if (!token) return;
+      if (!token) {
+        setLoginError("Sign in failed. Please try again.");
+        return;
+      }
       dispatch(setUser(user));
 
       const { data: userEvents } = await getUserEvents();
@@ -42,11 +50,11 @@ export default function LoginScreen() {
       const { data: pastEvents } = await getCreatedEvents();
       dispatch(setCreatedEvents(pastEvents));
 
-      dispatch(clearSessionExpired());
       dispatch(setRefresh());
       navigation.navigate("home");
     } catch (err) {
-      handleError(err);
+      // Inline feedback so a failed sign-in is never silent (toasts are web-only).
+      setLoginError(getErrorMessage(err));
     }
   };
 
@@ -76,6 +84,8 @@ export default function LoginScreen() {
               <Text style={styles.title}>Sign In</Text>
               <View style={styles.accentLine} />
             </View>
+
+            {loginError && <Text style={styles.errorText}>{loginError}</Text>}
 
             <View style={styles.form}>
               <TextField placeholder="Username" field="username" />
@@ -156,6 +166,12 @@ const styles = StyleSheet.create({
     height: 3,
     backgroundColor: T.accent,
     borderRadius: 2,
+  },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 12,
   },
   form: {
     width: "100%",

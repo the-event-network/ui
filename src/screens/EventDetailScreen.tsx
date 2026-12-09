@@ -11,7 +11,6 @@ import { Navbar } from "../components/Navbar";
 import { RootState } from "@/state/store";
 import AppScrollView from "@/components/AppScrollView";
 import AppGradient from "@/components/AppGradient";
-import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
 import { getOrganizerRating } from "@/services/event";
 import { T } from "@/theme";
@@ -20,12 +19,8 @@ export default function EventDetailScreen() {
   const event = useSelector((state: RootState) => state.selectedEvent);
   const user = useSelector((state: RootState) => state.user);
 
-  const {
-    data: rating,
-    loading,
-    error,
-    reload,
-  } = useResource(async () => {
+  // Rating is decorative: organizer content renders regardless of this fetch.
+  const { data: rating } = useResource(async () => {
     if (!event._id) return undefined;
     const { rating: organizerRating } = await getOrganizerRating(event._id);
     return organizerRating;
@@ -53,9 +48,7 @@ export default function EventDetailScreen() {
         <View style={styles.eventContainer}>
           {event.ended ? <EventEnded event={event} user={user} /> : <Enroll />}
 
-          <AsyncState loading={loading} error={error} onRetry={reload}>
-            <EventOrganizer event={event} rating={rating} />
-          </AsyncState>
+          <EventOrganizer event={event} rating={rating} />
 
           <View style={styles.descriptionBlock}>
             <Text style={styles.sectionLabel}>Description</Text>

@@ -20,6 +20,10 @@ declare module "axios" {
   }
 }
 
+interface SessionExpiryError {
+  __sessionExpired?: boolean;
+}
+
 const TIMEOUT_MS = 15000;
 const SESSION_PROBE_TIMEOUT_MS = 5000;
 
@@ -98,38 +102,43 @@ function isRetryable(
   return isTimeout(error) || !error.response || error.response.status >= 500;
 }
 
-async function probeSession(): Promise<void> {
+async function probeSession(): Promise<boolean> {
   try {
     await client.get("/users/me", {
       timeout: SESSION_PROBE_TIMEOUT_MS,
       __sessionProbe: true,
     });
+    return false;
   } catch (error) {
     const probeError = error as AxiosError;
     const status = probeError.response?.status;
     if (status === 401 || (typeof status === "number" && status >= 500)) {
       await expireSession();
+      return true;
     }
+    return false;
   }
 }
 
 async function handleSessionFailure(
   response: AxiosResponse,
   config?: InternalAxiosRequestConfig,
-): Promise<void> {
-  if (!config || config.__sessionProbe) return;
-  if (!hasAuthorization(config)) return;
+): Promise<boolean> {
+  if (!config || config.__sessionProbe) return false;
+  if (!hasAuthorization(config)) return false;
 
   const status = response.status;
 
   if (status === 401) {
     await expireSession();
-    return;
+    return true;
   }
 
   if (status >= 500) {
-    await probeSession();
+    return probeSession();
   }
+
+  return false;
 }
 
 const client = axios.create({
@@ -158,8 +167,14 @@ client.interceptors.response.use(
       return client.request(config!);
     }
 
+    let sessionExpired = false;
     if (error.response) {
-      await handleSessionFailure(error.response, config);
+      sessionExpired = await handleSessionFailure(error.response, config);
+    }
+    if (sessionExpired) {
+      // Mark only this error so handleError can suppress the duplicate toast
+      // without hiding unrelated errors while the banner is visible.
+      (error as AxiosError & SessionExpiryError).__sessionExpired = true;
     }
 
     return Promise.reject(error);

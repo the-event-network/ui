@@ -67,59 +67,59 @@ export default function AddEventScreen2({
     <View style={styles.root}>
       <AppGradient style={styles.gradient}>
         <Navbar />
-        <AsyncState loading={loading} error={error} onRetry={reload}>
-          <Formik
-            initialValues={route.params}
-            validationSchema={AddEventSchema2}
-            onSubmit={submitEvent}
-          >
-            {({ handleSubmit }) => (
-              <AppScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
-              >
-                <View style={styles.header}>
-                  <BackArrow onPress={handleBack} />
-                  <Text style={styles.step}>Step 2 of 2</Text>
-                  <Text style={styles.title}>Event Details</Text>
-                  <View style={styles.accentLine} />
-                </View>
+        <Formik
+          initialValues={route.params}
+          validationSchema={AddEventSchema2}
+          onSubmit={submitEvent}
+        >
+          {({ handleSubmit }) => (
+            <AppScrollView
+              style={styles.scrollView}
+              contentContainerStyle={styles.scrollContent}
+            >
+              <View style={styles.header}>
+                <BackArrow onPress={handleBack} />
+                <Text style={styles.step}>Step 2 of 2</Text>
+                <Text style={styles.title}>Event Details</Text>
+                <View style={styles.accentLine} />
+              </View>
 
-                <View style={styles.form}>
-                  <View style={styles.row}>
-                    <View style={styles.halfField}>
-                      <TextField placeholder="Min Age" field="min_age" />
-                    </View>
-                    <View style={styles.halfField}>
-                      <TextField placeholder="Max Age" field="max_age" />
-                    </View>
+              <View style={styles.form}>
+                <View style={styles.row}>
+                  <View style={styles.halfField}>
+                    <TextField placeholder="Min Age" field="min_age" />
                   </View>
-                  <View style={styles.row}>
-                    <View style={styles.halfField}>
-                      <TextField placeholder="Min to Pay" field="min_to_pay" />
-                    </View>
-                    <View style={styles.halfField}>
-                      <TextField
-                        placeholder="Total to Pay"
-                        field="total_to_pay"
-                      />
-                    </View>
+                  <View style={styles.halfField}>
+                    <TextField placeholder="Max Age" field="max_age" />
                   </View>
+                </View>
+                <View style={styles.row}>
+                  <View style={styles.halfField}>
+                    <TextField placeholder="Min to Pay" field="min_to_pay" />
+                  </View>
+                  <View style={styles.halfField}>
+                    <TextField
+                      placeholder="Total to Pay"
+                      field="total_to_pay"
+                    />
+                  </View>
+                </View>
+                <AsyncState loading={loading} error={error} onRetry={reload}>
                   <SelectField data={categories} field="category" />
-                  <TextField placeholder="Link to Pay" field="link_to_pay" />
-                </View>
+                </AsyncState>
+                <TextField placeholder="Link to Pay" field="link_to_pay" />
+              </View>
 
-                <View style={styles.actions}>
-                  <GenericButton
-                    onPress={handleSubmit}
-                    text="Publish Event"
-                    buttonStyle={styles.primaryButton}
-                  />
-                </View>
-              </AppScrollView>
-            )}
-          </Formik>
-        </AsyncState>
+              <View style={styles.actions}>
+                <GenericButton
+                  onPress={handleSubmit}
+                  text="Publish Event"
+                  buttonStyle={styles.primaryButton}
+                />
+              </View>
+            </AppScrollView>
+          )}
+        </Formik>
       </AppGradient>
     </View>
   );
