@@ -58,7 +58,7 @@ export default function ConfirmDialog({
           {errorMessage ? (
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
-          <View style={styles.actions}>
+          <View testID="confirm-dialog-actions" style={styles.actions}>
             <TouchableOpacity
               testID="confirm-dialog-cancel"
               accessibilityRole="button"
@@ -80,6 +80,7 @@ export default function ConfirmDialog({
               style={[
                 styles.button,
                 styles.dangerButton,
+                loading && styles.loadingButton,
                 loading && styles.buttonDisabled,
               ]}
               onPress={onConfirm}
@@ -138,17 +139,26 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "flex-end",
-    gap: 10,
+    columnGap: 10,
+    rowGap: 8,
     marginTop: 8,
   },
   button: {
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: "100%",
     paddingVertical: 12,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     borderRadius: T.radius.md,
     alignItems: "center",
     flexDirection: "row",
     gap: 8,
+  },
+  loadingButton: {
+    flexBasis: "100%",
+    justifyContent: "center",
   },
   buttonDisabled: {
     opacity: 0.6,

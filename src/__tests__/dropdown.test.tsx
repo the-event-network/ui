@@ -7,6 +7,16 @@ interface CapturedPickerProps {
     NOTHING_TO_SHOW?: string;
   };
   searchPlaceholder?: string;
+  theme?: string;
+  modalContentContainerStyle?: StyleProp<ViewStyle>;
+  listItemContainerStyle?: StyleProp<ViewStyle>;
+  selectedItemContainerStyle?: StyleProp<ViewStyle>;
+  placeholderStyle?: StyleProp<TextStyle>;
+  searchPlaceholderTextColor?: string;
+  searchTextInputProps?: {
+    placeholderTextColor?: string;
+    style?: StyleProp<TextStyle>;
+  };
   setValue?: (value: unknown) => void;
   onChangeValue?: (value: unknown) => void;
 }
@@ -26,7 +36,10 @@ jest.mock("react-native-dropdown-picker", () => {
 });
 
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import i18n from "@/i18n";
+import { T } from "@/theme";
 import CountryPicker from "@/components/CountryPicker";
 
 describe("CountryPicker localization and callback", () => {
@@ -46,6 +59,34 @@ describe("CountryPicker localization and callback", () => {
         SEARCH_PLACEHOLDER: "Type to search...",
         SELECTED_ITEMS_COUNT_TEXT: "{count} selected",
       }),
+    );
+  });
+
+  it("uses a dark modal background and dark item/search styles", async () => {
+    render(<CountryPicker value="" onChange={jest.fn()} />);
+    expect(captured.current?.theme).toBe("DARK");
+    expect(
+      StyleSheet.flatten(captured.current?.modalContentContainerStyle)
+        .backgroundColor,
+    ).toBe(T.bg);
+    expect(
+      StyleSheet.flatten(captured.current?.listItemContainerStyle)
+        .backgroundColor,
+    ).toBe(T.bg);
+    expect(
+      StyleSheet.flatten(captured.current?.selectedItemContainerStyle)
+        .backgroundColor,
+    ).toBe(T.bgElevated);
+    expect(captured.current?.searchPlaceholderTextColor).toBe(T.textMuted);
+    expect(captured.current?.searchTextInputProps?.placeholderTextColor).toBe(
+      T.textMuted,
+    );
+    expect(
+      StyleSheet.flatten(captured.current?.searchTextInputProps?.style)
+        .backgroundColor,
+    ).toBe(T.bgCard);
+    expect(StyleSheet.flatten(captured.current?.placeholderStyle).color).toBe(
+      T.textMuted,
     );
   });
 

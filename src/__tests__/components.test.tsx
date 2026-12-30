@@ -1,4 +1,5 @@
 import { render, fireEvent } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import i18n from "@/i18n";
 import CountryFeedHeader from "@/components/CountryFeedHeader";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -78,23 +79,52 @@ describe("localized components", () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
+  it("allows the action row and buttons to wrap and shrink", () => {
+    const { getByTestId } = render(
+      <ConfirmDialog
+        visible
+        title="Delete account?"
+        message="This cannot be undone."
+        cancelLabel="Cancelar"
+        confirmLabel="Eliminar cuenta"
+        onCancel={jest.fn()}
+        onConfirm={jest.fn()}
+      />,
+    );
+    const actionsStyle = StyleSheet.flatten(
+      getByTestId("confirm-dialog-actions").props.style,
+    );
+    expect(actionsStyle.flexWrap).toBe("wrap");
+    expect(actionsStyle.rowGap).toBe(8);
+    for (const testId of ["confirm-dialog-cancel", "confirm-dialog-confirm"]) {
+      const buttonStyle = StyleSheet.flatten(getByTestId(testId).props.style);
+      expect(buttonStyle.flexShrink).toBe(1);
+      expect(buttonStyle.minWidth).toBe(0);
+      expect(buttonStyle.maxWidth).toBe("100%");
+    }
+  });
+
   it("shows a visible loading state and inline error in the confirmation dialog", () => {
     const { getByText, getByTestId } = render(
       <ConfirmDialog
         visible
         title="Delete account?"
         message="This cannot be undone."
-        cancelLabel="Cancel"
-        confirmLabel="Delete account"
-        loadingLabel="Deleting..."
-        errorMessage="Could not delete"
+        cancelLabel="Cancelar"
+        confirmLabel="Eliminar cuenta"
+        loadingLabel="Eliminando..."
+        errorMessage="No se pudo eliminar"
         loading
         onCancel={jest.fn()}
         onConfirm={jest.fn()}
       />,
     );
-    expect(getByText("Deleting...")).toBeTruthy();
-    expect(getByText("Could not delete")).toBeTruthy();
+    expect(getByText("Eliminando...")).toBeTruthy();
+    expect(getByText("No se pudo eliminar")).toBeTruthy();
     expect(getByTestId("confirm-dialog-loading")).toBeTruthy();
+    const confirmStyle = StyleSheet.flatten(
+      getByTestId("confirm-dialog-confirm").props.style,
+    );
+    expect(confirmStyle.flexBasis).toBe("100%");
   });
 });

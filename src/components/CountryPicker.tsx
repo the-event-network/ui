@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { normalizeLanguage } from "@/i18n";
 import { getCountries } from "@/utils/countries";
 import { useDropdownLocale } from "@/hooks/useDropdownLocale";
+import { T } from "@/theme";
 
 interface ICountryPickerProps {
   value: string;
@@ -55,23 +56,23 @@ export default function CountryPicker({
         translation={translation}
         placeholder={placeholder ?? t("events.countryPlaceholder")}
         testID={testID}
+        theme="DARK"
         listMode="MODAL"
         style={styles.picker}
         dropDownContainerStyle={styles.dropdown}
+        modalContentContainerStyle={styles.modalContent}
+        listItemContainerStyle={styles.listItem}
+        selectedItemContainerStyle={styles.selectedItem}
+        itemSeparatorStyle={styles.separator}
+        searchContainerStyle={styles.searchContainer}
         textStyle={styles.text}
         placeholderStyle={styles.placeholder}
+        searchPlaceholderTextColor={T.textMuted}
         listItemLabelStyle={styles.text}
         selectedItemLabelStyle={styles.selectedText}
         searchTextInputProps={{
-          style: {
-            color: "#F0F0F0",
-            borderWidth: 1,
-            borderColor: "#3A3A3A",
-            borderRadius: 8,
-            paddingHorizontal: 10,
-            paddingVertical: 6,
-            backgroundColor: "#1E1E1E",
-          },
+          placeholderTextColor: T.textMuted,
+          style: styles.searchInput,
         }}
       />
     </View>
@@ -83,26 +84,52 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   picker: {
-    backgroundColor: "#1E1E1E",
-    borderColor: "#3A3A3A",
+    backgroundColor: T.bgCard,
+    borderColor: T.border,
     borderRadius: 8,
     minHeight: 48,
   },
   dropdown: {
-    backgroundColor: "#1E1E1E",
-    borderColor: "#3A3A3A",
+    backgroundColor: T.bgCard,
+    borderColor: T.border,
     borderRadius: 8,
   },
+  modalContent: {
+    flex: 1,
+    backgroundColor: T.bg,
+  },
+  listItem: {
+    backgroundColor: T.bg,
+  },
+  selectedItem: {
+    backgroundColor: T.bgElevated,
+  },
+  separator: {
+    backgroundColor: T.border,
+  },
+  searchContainer: {
+    backgroundColor: T.bg,
+    borderBottomColor: T.border,
+  },
   text: {
-    color: "#F0F0F0",
+    color: T.text,
     fontSize: 15,
   },
   placeholder: {
-    color: "#999",
+    color: T.textMuted,
     fontSize: 15,
   },
   selectedText: {
-    color: "#F0F0F0",
+    color: T.accent,
     fontWeight: "600",
+  },
+  searchInput: {
+    color: T.text,
+    borderWidth: 1,
+    borderColor: T.border,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: T.bgCard,
   },
 });
