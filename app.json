@@ -51,7 +51,9 @@
           "contactsPermission": "The app accesses your contacts to let you connect with friends."
         }
       ],
-      "expo-router"
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization"
     ],
     "extra": {
       "eas": {
