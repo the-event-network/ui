@@ -26,7 +26,7 @@ export default function Navbar() {
         <button
           className="nav-toggle"
           onClick={() => setOpen((o) => !o)}
-          aria-label={t("nav.toggleMenu")}
+          aria-label={open ? t("nav.closeMenu") : t("nav.toggleMenu")}
         >
           {open ? <FiX /> : <FiMenu />}
         </button>

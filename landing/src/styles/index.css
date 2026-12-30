@@ -145,8 +145,12 @@ img {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.25rem;
   list-style: none;
+}
+
+.nav-links li {
+  flex-shrink: 0;
 }
 
 .nav-links a {
@@ -157,6 +161,7 @@ img {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transition: color var(--t) var(--ease);
+  white-space: nowrap;
 }
 
 .nav-links a:hover,
@@ -190,7 +195,7 @@ img {
   padding: 0.25rem;
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 56rem) {
   .nav-links {
     display: none;
     position: absolute;
@@ -816,6 +821,7 @@ img {
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-glass);
+  flex-shrink: 0;
 }
 
 .lang-option {
@@ -825,7 +831,8 @@ img {
   font-family: var(--font-head);
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 0.3rem 0.65rem;
+  min-height: 2rem;
+  padding: 0.45rem 0.7rem;
   border-radius: 999px;
   cursor: pointer;
 }

@@ -14,6 +14,7 @@ import {
 } from "./translations";
 
 const STORAGE_KEY = "landing-language";
+let memoryLanguage: Language | null = null;
 
 interface LanguageContextValue {
   language: Language;
@@ -23,10 +24,29 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+function readStoredLanguage(): string | null {
+  if (typeof window === "undefined") return memoryLanguage;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) ?? memoryLanguage;
+  } catch {
+    return memoryLanguage;
+  }
+}
+
+function storeLanguage(language: Language): void {
+  memoryLanguage = language;
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, language);
+  } catch {
+    memoryLanguage = language;
+  }
+}
+
 function detectLanguage(): Language {
+  const stored = readStoredLanguage();
+  if (stored === "en" || stored === "es") return stored;
   if (typeof window !== "undefined") {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "es") return stored;
     const browser = window.navigator.language || "";
     if (browser.toLowerCase().startsWith("es")) return "es";
   }
@@ -57,9 +77,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLanguage = useCallback((next: Language) => {
     setLanguageState(next);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    }
+    storeLanguage(next);
   }, []);
 
   useEffect(() => {
