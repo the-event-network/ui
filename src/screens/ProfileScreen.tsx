@@ -17,7 +17,7 @@ import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { RootState } from "@/state/store";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import handleError from "@/utils/handleError";
+import handleError, { getErrorMessage } from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import AppGradient from "@/components/AppGradient";
 import { Formik } from "formik";
@@ -29,7 +29,8 @@ import { editUser } from "@/services/user";
 import { uploadImage } from "@/services/file";
 import tokenStorage from "@/utils/tokenStorage";
 import { deleteAccountAndClear } from "@/utils/deleteAccountSession";
-import { toast } from "react-toastify";
+import { notifySuccess } from "@/utils/notify";
+import { saveProfileCountry } from "@/utils/profileActions";
 import { T } from "@/theme";
 import CountryPicker from "@/components/CountryPicker";
 import LanguageSelector from "@/components/LanguageSelector";
@@ -45,6 +46,7 @@ export default function ProfileScreen() {
   const boxWidth = isDesktop ? "80%" : "100%";
   const [showDelete, setShowDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const handleLogout = async () => {
     await tokenStorage.remove();
@@ -71,7 +73,7 @@ export default function ProfileScreen() {
       const profile_img = await uploadImage(path);
       await editUser({ profile_img });
       dispatch(updateUser({ profile_img }));
-      toast.success(t("profile.imageUpdated"));
+      notifySuccess(t("profile.imageUpdated"));
     } catch (err) {
       handleError(err);
     }
@@ -97,9 +99,8 @@ export default function ProfileScreen() {
 
   const handleCountryChange = async (country: string) => {
     try {
-      await editUser({ country });
-      dispatch(updateUser({ country: country || null }));
-      toast.success(t("profile.countrySaved"));
+      await saveProfileCountry(country, user.country ?? null, dispatch);
+      notifySuccess(t("profile.countrySaved"));
     } catch (err) {
       handleError(err);
     }
@@ -107,16 +108,23 @@ export default function ProfileScreen() {
 
   const handleDeleteAccount = async () => {
     setDeleting(true);
+    setDeleteError(null);
     try {
       await deleteAccountAndClear(dispatch);
       setShowDelete(false);
-      toast.success(t("profile.deleteSuccess"));
+      notifySuccess(t("profile.deleteSuccess"));
       navigation.navigate("login");
     } catch (err) {
+      setDeleteError(getErrorMessage(err));
       handleError(err);
     } finally {
       setDeleting(false);
     }
+  };
+
+  const openDeleteDialog = () => {
+    setDeleteError(null);
+    setShowDelete(true);
   };
 
   return (
@@ -193,14 +201,7 @@ export default function ProfileScreen() {
                 <View style={styles.actionDivider} />
                 <View style={styles.actionRow}>
                   <Text style={styles.actionText}>{t("profile.language")}</Text>
-                  <LanguageSelector
-                    includeNone
-                    selectedValue={
-                      user.language === "en" || user.language === "es"
-                        ? user.language
-                        : ""
-                    }
-                  />
+                  <LanguageSelector includeNone />
                 </View>
                 <View style={styles.actionDivider} />
                 <TouchableOpacity
@@ -214,7 +215,7 @@ export default function ProfileScreen() {
                 <View style={styles.actionDivider} />
                 <TouchableOpacity
                   testID="delete-account-row"
-                  onPress={() => setShowDelete(true)}
+                  onPress={openDeleteDialog}
                   style={styles.actionRow}
                 >
                   <Text style={[styles.actionText, styles.dangerText]}>
@@ -231,9 +232,13 @@ export default function ProfileScreen() {
             message={t("profile.deleteDescription")}
             cancelLabel={t("common.cancel")}
             confirmLabel={t("profile.deleteConfirm")}
+            loadingLabel={t("profile.deleteDeleting")}
+            errorMessage={deleteError ?? undefined}
             loading={deleting}
             onCancel={() => {
-              if (!deleting) setShowDelete(false);
+              if (deleting) return;
+              setDeleteError(null);
+              setShowDelete(false);
             }}
             onConfirm={handleDeleteAccount}
           />

@@ -11,15 +11,16 @@ interface IEventOrganizerProps {
 
 const EventOrganizer = ({ event, rating }: IEventOrganizerProps) => {
   const { t, i18n } = useTranslation();
+  const language = i18n.language === "es" ? "es" : "en";
   const creator = getCreator(event.createdBy);
   const username = creator?.username ?? "";
+  const formatter = new Intl.NumberFormat(language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const formattedRating =
-    typeof rating === "number"
-      ? new Intl.NumberFormat(i18n.language, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }).format(rating)
-      : null;
+    typeof rating === "number" ? formatter.format(rating) : null;
+  const formattedMax = formatter.format(5);
 
   return (
     <View>
@@ -31,7 +32,7 @@ const EventOrganizer = ({ event, rating }: IEventOrganizerProps) => {
         <Text style={styles.p}>
           {formattedRating !== null && (
             <View style={styles.ratingContainer}>
-              {formattedRating}/5.00
+              {formattedRating}/{formattedMax}
               <Entypo name="star" size={20} color={"#fdd835"} />
             </View>
           )}

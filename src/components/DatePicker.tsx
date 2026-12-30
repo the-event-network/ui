@@ -3,6 +3,7 @@ import DateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import { StyleSheet, TextInput, ViewStyle } from "react-native";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface IDatePickerProps {
   selectedDate?: string;
@@ -14,11 +15,11 @@ interface IDatePickerProps {
 }
 
 export const DatePicker = ({ value, onChange }: IDatePickerProps) => {
-  const [selectedDate, setSelectedDate] = useState(
-    typeof value === "string" ? new Date(value) : value,
-  );
+  const { i18n } = useTranslation();
+  const language = i18n.language === "es" ? "es" : "en";
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(value);
   const [showPicker, setShowPicker] = useState(false);
-  const [_, setIsEditing] = useState(false);
+  const [, setIsEditing] = useState(false);
 
   const handleDateChange = (_: DateTimePickerEvent, date?: Date) => {
     setShowPicker(false);
@@ -35,13 +36,12 @@ export const DatePicker = ({ value, onChange }: IDatePickerProps) => {
     }
   };
 
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString("es-ES", {
+  const formatDate = (date: Date): string =>
+    new Intl.DateTimeFormat(language, {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
-    });
-  };
+    }).format(date);
 
   return (
     <>

@@ -22,11 +22,13 @@ export default function CountryField({
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label ?? t("events.country")}</Text>
-      <CountryPicker
-        value={value}
-        onChange={(next) => setFieldValue(field, next)}
-        placeholder={t("events.countryPlaceholder")}
-      />
+      <View style={styles.pickerWrapper}>
+        <CountryPicker
+          value={value}
+          onChange={(next) => setFieldValue(field, next)}
+          placeholder={t("events.countryPlaceholder")}
+        />
+      </View>
       <ErrorMsg field={field} />
     </View>
   );
@@ -47,5 +49,8 @@ const styles = StyleSheet.create({
     textAlign: "left",
     width: "80%",
     marginBottom: 6,
+  },
+  pickerWrapper: {
+    width: "80%",
   },
 });

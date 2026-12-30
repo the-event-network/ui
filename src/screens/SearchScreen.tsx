@@ -10,7 +10,7 @@ import RadioButton from "../components/RadioButton";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import EventResponse from "@/interfaces/responses/Event";
-import handleError from "@/utils/handleError";
+import handleError, { getErrorMessage } from "@/utils/handleError";
 import { Formik } from "formik";
 import EventQuery, { EventQueryType } from "@/interfaces/queries/Event";
 import { EventMeta } from "@/interfaces/Paginated";
@@ -38,7 +38,9 @@ export default function SearchScreen() {
 
   const [results, setResults] = useState<EventResponse[]>([]);
   const [meta, setMeta] = useState<EventMeta | undefined>();
+  const [total, setTotal] = useState(0);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState<unknown>(null);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
   const { refetch } = useSelector((state: RootState) => state.common);
@@ -57,6 +59,7 @@ export default function SearchScreen() {
   };
 
   const handleSearch = async (values: EventQuery) => {
+    setSearchError(null);
     try {
       const term = values.searchTerm?.trim() ?? "";
       const response = term
@@ -64,10 +67,14 @@ export default function SearchScreen() {
         : await getEvents();
       setResults(response.data);
       setMeta(response.meta);
+      setTotal(response.total);
       setHasSearched(Boolean(term));
       inputRef.current?.focus();
     } catch (err) {
-      handleError(err);
+      setSearchError(err);
+      setResults([]);
+      setTotal(0);
+      setHasSearched(true);
     }
   };
 
@@ -79,7 +86,9 @@ export default function SearchScreen() {
     if (data) {
       setResults(data.data);
       setMeta(data.meta);
+      setTotal(data.total);
       setHasSearched(false);
+      setSearchError(null);
     }
   }, [data]);
 
@@ -89,6 +98,28 @@ export default function SearchScreen() {
         country: getCountryName(meta?.country, i18n.language),
       })
     : t("search.emptyEvents");
+
+  const renderEmptyOrCount = () => {
+    if (searchError) {
+      return (
+        <Text style={styles.errorText}>{getErrorMessage(searchError)}</Text>
+      );
+    }
+    if (total > 0) {
+      return (
+        <Text style={styles.resultsLabel}>
+          {total === 1
+            ? t("search.resultsCountOne")
+            : t("search.resultsCount", { count: total })}
+        </Text>
+      );
+    }
+    return (
+      <Text style={styles.emptyText}>
+        {hasSearched ? t("search.noResults") : emptyMessage}
+      </Text>
+    );
+  };
 
   return (
     <View style={styles.root}>
@@ -115,6 +146,7 @@ export default function SearchScreen() {
               />
               <RadioButton
                 options={options}
+                defaultValue={options[0]}
                 onSelect={(option) => setFieldValue("search", option.value)}
               />
             </View>
@@ -124,15 +156,7 @@ export default function SearchScreen() {
         <View style={styles.resultsSection}>
           <AsyncState loading={loading} error={error} onRetry={reload}>
             <CountryFeedHeader meta={meta} />
-            <Text style={styles.resultsLabel}>
-              {results.length > 0
-                ? results.length === 1
-                  ? t("search.resultsCountOne")
-                  : t("search.resultsCount", { count: results.length })
-                : hasSearched
-                  ? t("search.noResults")
-                  : emptyMessage}
-            </Text>
+            {renderEmptyOrCount()}
             <AppScrollView
               style={styles.scrollView}
               contentContainerStyle={{ alignItems: "flex-start" }}
@@ -190,6 +214,22 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 1,
     textTransform: "uppercase",
+    marginBottom: 12,
+    paddingHorizontal: 20,
+    marginTop: 12,
+  },
+  emptyText: {
+    color: T.textMuted,
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
+    paddingHorizontal: 20,
+    marginTop: 12,
+  },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 14,
+    lineHeight: 20,
     marginBottom: 12,
     paddingHorizontal: 20,
     marginTop: 12,

@@ -72,7 +72,7 @@ export default () => {
       {Platform.OS !== "web" && (
         <TouchableOpacity
           style={styles.item}
-          onPress={() => navigation.navigate("add-contact")}
+          onPress={() => navigation.navigate("contacts")}
         >
           <AntDesign name="contacts" size={30} color={"#fff"} />
         </TouchableOpacity>

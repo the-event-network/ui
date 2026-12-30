@@ -26,7 +26,9 @@ export async function getUser(): Promise<OwnProfile> {
 }
 
 export async function getUserById(id: string): Promise<PublicProfile> {
-  const { data } = await client.get<PublicProfile>(`/users/${id}`);
+  const { data } = await client.get<PublicProfile>(
+    `/users/${encodeURIComponent(id)}`,
+  );
   return data;
 }
 
@@ -49,20 +51,24 @@ export async function deleteAccount(): Promise<void> {
   await client.delete("/users/me");
 }
 
-export async function addPreferences(preferences: string[]) {
+export async function addPreferences(preferences: string[]): Promise<number> {
   const { status } = await client.post("/users/preferences/", preferences);
   return status;
 }
 
-export async function addFriend(friendId: string) {
+export async function addFriend(friendId: string): Promise<unknown> {
   const { data } = await client.post("/users/add-friend", { friendId });
   return data;
 }
 
-export async function removeFriend(userId: string, friendId: string) {
-  const { data } = await client.put(`/users/remove-friend/${friendId}`, {
-    userId,
-  });
+export async function removeFriend(
+  userId: string,
+  friendId: string,
+): Promise<unknown> {
+  const { data } = await client.put(
+    `/users/remove-friend/${encodeURIComponent(friendId)}`,
+    { userId },
+  );
   return data;
 }
 
@@ -75,6 +81,6 @@ export async function inviteUsers(
   invited: string[],
   event: EventForm,
   method: string,
-) {
+): Promise<void> {
   await client.post("/users/invite", { users: invited, event, method });
 }

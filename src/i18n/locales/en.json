@@ -12,7 +12,13 @@
     "uploadImage": "Upload image",
     "selectItems": "Select items",
     "none": "None",
-    "language": "Language"
+    "language": "Language",
+    "errorTitle": "Error",
+    "successTitle": "Success",
+    "searchPlaceholder": "Type to search...",
+    "noResults": "No results",
+    "selectedItems": "{count} selected",
+    "selectedOne": "1 selected"
   },
   "nav": {
     "home": "Home",
@@ -104,7 +110,9 @@
     "publish": "Publish Event",
     "created": "Event added successfully",
     "updated": "Event updated successfully",
-    "private": "Private event"
+    "private": "Private event",
+    "countrySearch": "Search country...",
+    "countryNone": "No country"
   },
   "event": {
     "description": "Description",
@@ -148,7 +156,8 @@
     "deleteError": "Could not delete your account. Please try again.",
     "imageUpdated": "Profile image updated successfully",
     "countrySaved": "Country updated",
-    "languageSaved": "Language updated"
+    "languageSaved": "Language updated",
+    "deleteDeleting": "Deleting..."
   },
   "contact": {
     "friends": "Friends",
@@ -165,7 +174,9 @@
     "country": "Country",
     "addFriend": "Add Friend",
     "removeFriend": "Remove Friend",
-    "username": "Username"
+    "username": "Username",
+    "rating": "Rating",
+    "webUnavailable": "Contact matching is available in the mobile app. Add friends from your Contacts list."
   },
   "preferences": {
     "eyebrow": "Personalize",
@@ -229,10 +240,22 @@
     "invalidLanguage": "Invalid language.",
     "invalidBody": "Invalid request. Please check the entered data.",
     "notFound": "Not found.",
-    "userNotFound": "User not found."
+    "userNotFound": "User not found.",
+    "usernameInUse": "Username already in use.",
+    "emailInUse": "Email already in use.",
+    "phoneInUse": "Phone number already in use.",
+    "invalidEmail": "Invalid email.",
+    "invalidPhone": "Invalid phone number.",
+    "invalidBirthdate": "Invalid birthdate.",
+    "invalidDate": "Invalid date.",
+    "eventAlreadyExists": "Event already exists.",
+    "invalidFriendId": "Invalid friend id.",
+    "cannotUseSelfAsFriend": "You cannot add yourself as a friend.",
+    "tooManyContacts": "Too many contacts (maximum 500 per list)."
   },
   "language": {
     "english": "English",
-    "spanish": "Español"
+    "spanish": "Español",
+    "none": "None (follow device)"
   }
 }

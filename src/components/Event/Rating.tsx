@@ -5,7 +5,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import EventResponse from "@/interfaces/responses/Event";
 import handleError from "@/utils/handleError";
-import { toast } from "react-toastify";
+import { notifySuccess } from "@/utils/notify";
 import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
 
@@ -31,7 +31,7 @@ export default ({ event }: IRatingProps) => {
     try {
       await rateEvent(newRating, event._id);
       setRating(newRating);
-      toast.success(t("event.rated"));
+      notifySuccess(t("event.rated"));
     } catch (err) {
       handleError(err);
     }

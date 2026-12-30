@@ -15,7 +15,7 @@ import TextField from "@/components/TextField";
 import DateField from "@/components/DateField";
 import ImageField from "@/components/ImageField";
 import { uploadImage } from "@/services/file";
-import { toast } from "react-toastify";
+import { notifySuccess } from "@/utils/notify";
 import { useTranslation } from "react-i18next";
 import { T } from "@/theme";
 
@@ -30,7 +30,7 @@ export default function RegisterScreen() {
         payload.profile_img = await uploadImage(payload.profile_img);
       }
       await createUser(payload);
-      toast.success(t("auth.userAdded"));
+      notifySuccess(t("auth.userAdded"));
       navigation.navigate("login");
     } catch (err) {
       handleError(err);

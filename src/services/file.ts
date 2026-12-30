@@ -15,7 +15,7 @@ function isProxyUploadFailure(error: unknown): boolean {
   return status === 413 || status === 502 || status === 504;
 }
 
-export async function uploadImage(uri: string) {
+export async function uploadImage(uri: string): Promise<string> {
   const response = await fetch(uri);
   const blob = await response.blob();
 

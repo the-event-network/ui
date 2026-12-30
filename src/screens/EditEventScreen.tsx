@@ -4,8 +4,10 @@ import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
-import handleError from "@/utils/handleError";
+import handleError, { getErrorMessage } from "@/utils/handleError";
+import { notifySuccess } from "@/utils/notify";
 import { editEvent } from "@/services/event";
 import { Formik } from "formik";
 import EventForm from "@/interfaces/forms/Event";
@@ -25,7 +27,6 @@ import { RootState } from "@/state/store";
 import { setRefetch } from "@/state/common";
 import fromResponseToForm from "@/utils/event/fromResponseToForm";
 import createEditEventSchema from "@/utils/schema/EditEventSchema";
-import { toast } from "react-toastify";
 import LoginScreen from "./LoginScreen";
 import { T } from "@/theme";
 
@@ -34,6 +35,7 @@ export default function EditEventScreen() {
   const event = useSelector((state: RootState) => state.selectedEvent);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const fetchCategories = async () => {
     const { data } = await getCategories();
@@ -48,16 +50,18 @@ export default function EditEventScreen() {
   } = useResource(fetchCategories, []);
 
   const handleSubmit = async (values: EventForm) => {
+    setSubmitError(null);
     try {
       const payload: EventForm = { ...values };
       if (payload.img && payload.img !== event.img) {
         payload.img = await uploadImage(payload.img);
       }
       await editEvent(event._id, payload);
-      toast.success(t("events.updated"));
+      notifySuccess(t("events.updated"));
       dispatch(setRefetch());
       navigation.navigate("home");
     } catch (err) {
+      setSubmitError(getErrorMessage(err));
       handleError(err);
     }
   };
@@ -151,6 +155,9 @@ export default function EditEventScreen() {
               </View>
 
               <View style={styles.actions}>
+                {submitError ? (
+                  <Text style={styles.errorText}>{submitError}</Text>
+                ) : null}
                 <GenericButton
                   onPress={submit}
                   text={t("events.saveChanges")}
@@ -243,5 +250,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     width: "80%",
     paddingVertical: 16,
+  },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 14,
+    textAlign: "center",
+    marginBottom: 12,
+    paddingHorizontal: 16,
   },
 });

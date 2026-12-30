@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Modal,
   Pressable,
   StyleSheet,
@@ -14,6 +15,8 @@ interface IConfirmDialogProps {
   message: string;
   cancelLabel: string;
   confirmLabel: string;
+  loadingLabel?: string;
+  errorMessage?: string;
   loading?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -25,6 +28,8 @@ export default function ConfirmDialog({
   message,
   cancelLabel,
   confirmLabel,
+  loadingLabel,
+  errorMessage,
   loading = false,
   onCancel,
   onConfirm,
@@ -37,14 +42,32 @@ export default function ConfirmDialog({
       onRequestClose={onCancel}
     >
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
-        <View style={styles.dialog}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => {
+            if (!loading) onCancel();
+          }}
+        />
+        <View
+          style={styles.dialog}
+          accessibilityViewIsModal
+          accessibilityRole="alert"
+        >
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
+          {errorMessage ? (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          ) : null}
           <View style={styles.actions}>
             <TouchableOpacity
               testID="confirm-dialog-cancel"
-              style={[styles.button, styles.cancelButton]}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: loading }}
+              style={[
+                styles.button,
+                styles.cancelButton,
+                loading && styles.buttonDisabled,
+              ]}
               onPress={onCancel}
               disabled={loading}
             >
@@ -52,11 +75,26 @@ export default function ConfirmDialog({
             </TouchableOpacity>
             <TouchableOpacity
               testID="confirm-dialog-confirm"
-              style={[styles.button, styles.dangerButton]}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: loading, busy: loading }}
+              style={[
+                styles.button,
+                styles.dangerButton,
+                loading && styles.buttonDisabled,
+              ]}
               onPress={onConfirm}
               disabled={loading}
             >
-              <Text style={styles.dangerText}>{confirmLabel}</Text>
+              {loading && (
+                <ActivityIndicator
+                  testID="confirm-dialog-loading"
+                  size="small"
+                  color="#fff"
+                />
+              )}
+              <Text style={styles.dangerText}>
+                {loading ? (loadingLabel ?? confirmLabel) : confirmLabel}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -93,6 +131,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 13,
+    lineHeight: 18,
+  },
   actions: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -104,6 +147,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: T.radius.md,
     alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
   },
   cancelButton: {
     backgroundColor: T.bgElevated,
@@ -116,7 +164,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   dangerButton: {
-    backgroundColor: "#FF5C5C",
+    backgroundColor: "#D93636",
   },
   dangerText: {
     color: "#fff",

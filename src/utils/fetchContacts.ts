@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import * as Contacts from "expo-contacts";
 import { matchContacts } from "@/services/user";
 import { PublicProfile } from "@/interfaces/responses/User";
@@ -24,6 +25,7 @@ function collectValues(
 }
 
 export async function fetchContacts(): Promise<ContactMatchesResult> {
+  if (Platform.OS === "web") return { granted: false, contacts: [] };
   const { status } = await Contacts.requestPermissionsAsync();
   if (status !== "granted") return { granted: false, contacts: [] };
 

@@ -27,9 +27,17 @@ export default function ContactInfoScreen() {
   const [actionLoading, setActionLoading] = useState<boolean>(false);
   const [isFriend, setIsFriend] = useState<boolean>(true);
 
+  const language = i18n.language === "es" ? "es" : "en";
   const countryName = contact.country
-    ? getCountryName(contact.country, i18n.language)
+    ? getCountryName(contact.country, language)
     : "";
+  const ratingText =
+    typeof contact.rating === "number"
+      ? new Intl.NumberFormat(language, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(contact.rating)
+      : "";
 
   const fetchFriendStatus = async () => {
     const { data: friends } = await getUserFriends();
@@ -86,9 +94,14 @@ export default function ContactInfoScreen() {
           <Text style={styles.username}>@{username}</Text>
         </View>
 
-        {!!countryName && (
+        {(!!countryName || !!ratingText) && (
           <View style={styles.infoCard}>
-            <InfoRow label={t("contact.country")} value={countryName} />
+            {!!countryName && (
+              <InfoRow label={t("contact.country")} value={countryName} />
+            )}
+            {!!ratingText && (
+              <InfoRow label={t("contact.rating")} value={ratingText} />
+            )}
           </View>
         )}
 

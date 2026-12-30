@@ -4,7 +4,9 @@ import EventQuery from "@/interfaces/queries/Event";
 import EventResponse from "@/interfaces/responses/Event";
 import client from "./client";
 
-export function toEventPayload(values: EventForm): EventPayload {
+export function toEventPayload(
+  values: Partial<EventForm>,
+): Partial<EventPayload> {
   const { latitude, longitude, ...rest } = values;
   const lat =
     latitude !== undefined && latitude !== "" ? Number(latitude) : NaN;
@@ -42,35 +44,50 @@ export async function searchEvents(
   return data;
 }
 
-export async function getEvent(id: string) {
-  const { data } = await client.get<EventResponse>(`/events/${id}`);
+export async function getEvent(id: string): Promise<EventResponse> {
+  const { data } = await client.get<EventResponse>(
+    `/events/${encodeURIComponent(id)}`,
+  );
   return data;
 }
 
-export async function createEvent(eventData: EventForm) {
-  const { data } = await client.post("/events", toEventPayload(eventData));
+export async function createEvent(
+  eventData: EventForm,
+): Promise<EventResponse> {
+  const { data } = await client.post<EventResponse>(
+    "/events",
+    toEventPayload(eventData),
+  );
   return data;
 }
 
-export async function editEvent(id: string, eventData: Partial<EventForm>) {
-  await client.put(`/events/${id}`, toEventPayload(eventData as EventForm));
+export async function editEvent(
+  id: string,
+  eventData: Partial<EventForm>,
+): Promise<void> {
+  await client.put(
+    `/events/${encodeURIComponent(id)}`,
+    toEventPayload(eventData),
+  );
 }
 
-export async function deleteEvent(id: string) {
-  await client.delete(`/events/${id}`);
+export async function deleteEvent(id: string): Promise<void> {
+  await client.delete(`/events/${encodeURIComponent(id)}`);
 }
 
-export async function enroll(id: string) {
+export async function enroll(id: string): Promise<unknown> {
   const { data } = await client.post("/events/enroll", { eventId: id });
   return data;
 }
 
-export async function discardUser(id: string) {
-  await client.delete(`/events/stop-participating/${id}`);
+export async function discardUser(id: string): Promise<void> {
+  await client.delete(`/events/stop-participating/${encodeURIComponent(id)}`);
 }
 
-export async function getEditableEvents(id: string) {
-  const { data } = await client.get<boolean>(`/events/${id}/can-update`);
+export async function getEditableEvents(id: string): Promise<boolean> {
+  const { data } = await client.get<boolean>(
+    `/events/${encodeURIComponent(id)}/can-update`,
+  );
   return data;
 }
 
@@ -95,26 +112,36 @@ export async function getUserEvents(): Promise<Paginated<EventResponse>> {
   return data;
 }
 
-export async function getOrganizer(id: string) {
+export async function getOrganizer(id: string): Promise<{ rating: number }> {
   const { data } = await client.get<{ rating: number }>(
-    `/events/${id}/organizer`,
+    `/events/${encodeURIComponent(id)}/organizer`,
   );
   return data;
 }
 
-export async function getOrganizerRating(eventId: string) {
+export async function getOrganizerRating(
+  eventId: string,
+): Promise<{ rating: number }> {
   const { data } = await client.get<{ rating: number }>(
-    `/events/${eventId}/organizer-rating`,
+    `/events/${encodeURIComponent(eventId)}/organizer-rating`,
   );
   return data;
 }
 
-export async function getRating(id: string) {
-  const { data } = await client.get<{ rating: number }>(`/events/${id}/rating`);
+export async function getRating(id: string): Promise<{ rating: number }> {
+  const { data } = await client.get<{ rating: number }>(
+    `/events/${encodeURIComponent(id)}/rating`,
+  );
   return data;
 }
 
-export async function rateEvent(rating: number, eventId: string) {
-  const { data } = await client.post(`/events/${eventId}/rate`, { rating });
+export async function rateEvent(
+  rating: number,
+  eventId: string,
+): Promise<unknown> {
+  const { data } = await client.post(
+    `/events/${encodeURIComponent(eventId)}/rate`,
+    { rating },
+  );
   return data;
 }

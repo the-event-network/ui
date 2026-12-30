@@ -1,9 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Navbar } from "@/components/Navbar";
 import { SwiperComponent } from "@/components/SwiperComponent";
 import { MainEvent } from "@/components/MainEvent";
 import CountryFeedHeader from "@/components/CountryFeedHeader";
+import SectionHeader from "@/components/SectionHeader";
+import PersonalSection from "@/components/PersonalSection";
 import {
   getEvent,
   getCreatedEvents,
@@ -11,12 +13,10 @@ import {
   getRecommendedEvents,
   getUserEvents,
 } from "@/services/event";
-import { getUser } from "@/services/user";
 import { useSelector, useDispatch } from "react-redux";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { setSelectedEvent, setAuthor } from "@/state/selectedEvent";
 import {
-  setUser,
   setRecommendedEvents,
   setUserEvents,
   setCreatedEvents,
@@ -31,7 +31,14 @@ import AsyncState from "@/components/AsyncState";
 import AppScrollView from "@/components/AppScrollView";
 import { getCountryName } from "@/utils/countries";
 import { getCreator } from "@/utils/event/creator";
+import { loadPersonalSections, PersonalSections } from "@/utils/sections";
 import { T } from "@/theme";
+
+const EMPTY_SECTIONS: PersonalSections = {
+  recommended: { data: [], error: null },
+  myEvents: { data: [], error: null },
+  created: { data: [], error: null },
+};
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
@@ -39,6 +46,7 @@ export default function HomeScreen() {
   const events = useSelector((state: RootState) => state.events);
   const { refetch } = useSelector((state: RootState) => state.common);
   const userId = user._id;
+  const country = user.country ?? "";
 
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
@@ -55,36 +63,48 @@ export default function HomeScreen() {
     }
   };
 
-  const fetchData = async () => {
+  const fetchFeed = async () => {
     const feed = await getEvents();
     dispatch(setEvents(feed.data));
-
-    if (userId) {
-      const userData = await getUser();
-      dispatch(setUser(userData));
-      const [recommended, mine, created] = await Promise.all([
-        getRecommendedEvents(),
-        getUserEvents(),
-        getCreatedEvents(),
-      ]);
-      dispatch(setRecommendedEvents(recommended.data));
-      dispatch(setUserEvents(mine.data));
-      dispatch(setCreatedEvents(created.data));
-    } else {
-      dispatch(setRecommendedEvents([]));
-      dispatch(setUserEvents([]));
-      dispatch(setCreatedEvents([]));
-    }
-
     return feed;
   };
 
   const {
     data: feed,
-    loading,
-    error,
-    reload,
-  } = useResource(fetchData, [refetch, userId]);
+    loading: feedLoading,
+    error: feedError,
+    reload: reloadFeed,
+  } = useResource(fetchFeed, [refetch, userId, country]);
+
+  const fetchSections = async (): Promise<PersonalSections> => {
+    if (!userId) {
+      dispatch(setRecommendedEvents([]));
+      dispatch(setUserEvents([]));
+      dispatch(setCreatedEvents([]));
+      return EMPTY_SECTIONS;
+    }
+    const result = await loadPersonalSections({
+      recommended: getRecommendedEvents,
+      myEvents: getUserEvents,
+      created: getCreatedEvents,
+    });
+    if (!result.recommended.error) {
+      dispatch(setRecommendedEvents(result.recommended.data));
+    }
+    if (!result.myEvents.error) {
+      dispatch(setUserEvents(result.myEvents.data));
+    }
+    if (!result.created.error) {
+      dispatch(setCreatedEvents(result.created.data));
+    }
+    return result;
+  };
+
+  const {
+    data: sections,
+    loading: sectionsLoading,
+    reload: reloadSections,
+  } = useResource(fetchSections, [refetch, userId]);
 
   const meta = feed?.meta;
   const feedEvents = feed?.data ?? events;
@@ -95,13 +115,20 @@ export default function HomeScreen() {
       })
     : t("home.emptyEvents");
 
+  const sectionError = (key: keyof PersonalSections) =>
+    sections?.[key]?.error ?? undefined;
+
   return (
     <View style={styles.screen}>
       <Navbar />
       <AppScrollView contentContainerStyle={styles.scrollContent}>
-        <AsyncState loading={loading} error={error} onRetry={reload}>
-          <CountryFeedHeader meta={meta} />
+        <CountryFeedHeader meta={meta} />
 
+        <AsyncState
+          loading={feedLoading}
+          error={feedError}
+          onRetry={reloadFeed}
+        >
           {feedEvents[0] ? (
             <MainEvent
               event={feedEvents[0]}
@@ -112,86 +139,65 @@ export default function HomeScreen() {
             <Text style={styles.emptyText}>{emptyMessage}</Text>
           )}
 
+          {feedEvents[0] && (
+            <View style={styles.sections}>
+              <SectionHeader label={t("home.allEvents")} />
+              <SwiperComponent events={feedEvents} onPress={handlePress} />
+            </View>
+          )}
+        </AsyncState>
+
+        {userId && (
           <View style={styles.sections}>
-            {feedEvents[0] && (
+            {sectionsLoading ? (
+              <ActivityIndicator
+                testID="home-sections-loading"
+                size="small"
+                color={T.accent}
+              />
+            ) : (
               <>
-                <SectionHeader label={t("home.allEvents")} />
-                <SwiperComponent events={feedEvents} onPress={handlePress} />
-              </>
-            )}
-
-            {userId && (
-              <>
-                <SectionHeader label={t("home.recommended")} />
-                {user.recommendedEvents?.[0] ? (
-                  <SwiperComponent
-                    events={user.recommendedEvents}
-                    onPress={handlePress}
-                  />
-                ) : (
-                  <Text style={styles.emptyText}>
-                    {t("home.emptyRecommended")}
+                <PersonalSection
+                  label={t("home.recommended")}
+                  events={user.recommendedEvents ?? []}
+                  error={sectionError("recommended")}
+                  emptyText={t("home.emptyRecommended")}
+                  onPress={handlePress}
+                />
+                <PersonalSection
+                  label={t("home.myEvents")}
+                  events={user.events ?? []}
+                  error={sectionError("myEvents")}
+                  emptyText={t("home.emptyMyEvents")}
+                  onPress={handlePress}
+                />
+                <PersonalSection
+                  label={t("home.created")}
+                  events={user.createdEvents ?? []}
+                  error={sectionError("created")}
+                  emptyText={t("home.emptyCreated")}
+                  onPress={handlePress}
+                />
+                {sections &&
+                (sectionError("recommended") ||
+                  sectionError("myEvents") ||
+                  sectionError("created")) ? (
+                  <Text
+                    accessibilityRole="button"
+                    style={styles.retryText}
+                    onPress={reloadSections}
+                  >
+                    {t("common.retry")}
                   </Text>
-                )}
-
-                <SectionHeader label={t("home.myEvents")} />
-                {user.events?.[0] ? (
-                  <SwiperComponent events={user.events} onPress={handlePress} />
-                ) : (
-                  <Text style={styles.emptyText}>
-                    {t("home.emptyMyEvents")}
-                  </Text>
-                )}
-
-                <SectionHeader label={t("home.created")} />
-                {user.createdEvents?.[0] ? (
-                  <SwiperComponent
-                    events={user.createdEvents}
-                    onPress={handlePress}
-                  />
-                ) : (
-                  <Text style={styles.emptyText}>{t("home.emptyCreated")}</Text>
-                )}
+                ) : null}
               </>
             )}
           </View>
-        </AsyncState>
+        )}
       </AppScrollView>
     </View>
   );
 }
-
-function SectionHeader({ label }: { label: string }) {
-  return (
-    <View style={sectionStyles.row}>
-      <View style={sectionStyles.dot} />
-      <Text style={sectionStyles.text}>{label}</Text>
-    </View>
-  );
-}
-
-const sectionStyles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 32,
-    marginBottom: 14,
-    gap: 8,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: T.accent,
-  },
-  text: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: T.text,
-    letterSpacing: 1.5,
-    textTransform: "uppercase",
-  },
-});
 
 const styles = StyleSheet.create({
   screen: {
@@ -214,5 +220,12 @@ const styles = StyleSheet.create({
     marginLeft: 2,
     paddingHorizontal: 10,
     marginTop: 12,
+  },
+  retryText: {
+    color: T.accent,
+    fontSize: 14,
+    fontWeight: "700",
+    marginTop: 16,
+    alignSelf: "flex-start",
   },
 });

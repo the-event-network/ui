@@ -4,7 +4,7 @@ import {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
-import { formatDate } from "@/utils/formatDate";
+import { formatDate, fromDateToDateDescription } from "@/utils/formatDate";
 import GenericButton from "./GenericButton";
 import { useFormikContext } from "formik";
 
@@ -14,11 +14,19 @@ interface IDatetimePickerProps {
   readOnly?: boolean;
 }
 
-const DatetimePickerMobile = ({ field, readOnly }: IDatetimePickerProps) => {
+const DatetimePickerMobile = ({
+  field,
+  dateOnly,
+  readOnly,
+}: IDatetimePickerProps) => {
   const { t, i18n } = useTranslation();
   const { values, setFieldValue } = useFormikContext<EventForm>();
   const date = values[field as keyof EventForm] as string;
-  const formattedDate = date ? formatDate(date, i18n.language) : "";
+  const formattedDate = date
+    ? dateOnly
+      ? fromDateToDateDescription(date, i18n.language)
+      : formatDate(date, i18n.language)
+    : "";
 
   const selectDate = (_: DateTimePickerEvent, selectedDate?: Date) => {
     DateTimePickerAndroid.open({
@@ -33,16 +41,29 @@ const DatetimePickerMobile = ({ field, readOnly }: IDatetimePickerProps) => {
     });
   };
 
+  const openPicker = () => {
+    if (readOnly) return;
+    if (dateOnly) {
+      DateTimePickerAndroid.open({
+        value: new Date(),
+        mode: "date",
+        onChange: (_: DateTimePickerEvent, selectedDate?: Date) => {
+          if (!selectedDate) return;
+          setFieldValue(field, selectedDate.toISOString().split("T")[0]);
+        },
+      });
+      return;
+    }
+    DateTimePickerAndroid.open({
+      value: new Date(),
+      onChange: selectDate,
+    });
+  };
+
   return (
     <GenericButton
       text={formattedDate || t("common.selectDate")}
-      onPress={() => {
-        if (readOnly) return;
-        DateTimePickerAndroid.open({
-          value: new Date(),
-          onChange: selectDate,
-        });
-      }}
+      onPress={openPicker}
     />
   );
 };

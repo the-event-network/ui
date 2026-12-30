@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { RootState } from "@/state/store";
 import {
+  AntDesign,
   Entypo,
   FontAwesome,
   Feather,
@@ -35,6 +36,13 @@ export default function SideNavbar() {
       route: "add-event",
       icon: (color: string) => (
         <MaterialIcons name="add-to-photos" size={24} color={color} />
+      ),
+    },
+    {
+      label: t("nav.contacts"),
+      route: "contacts",
+      icon: (color: string) => (
+        <AntDesign name="contacts" size={24} color={color} />
       ),
     },
   ];

@@ -12,7 +12,7 @@ function toDate(value: string | Date | null | undefined): Date | null {
 
 export function formatDate(value: string | Date, language?: string): string {
   const date = toDate(value);
-  if (!date) return typeof value === "string" ? value : "";
+  if (!date) return "";
   return new Intl.DateTimeFormat(localeFor(language), {
     year: "numeric",
     month: "short",
@@ -27,7 +27,7 @@ export function fromDateToDateDescription(
   language?: string,
 ): string {
   const date = toDate(value);
-  if (!date) return typeof value === "string" ? value.slice(0, 10) : "";
+  if (!date) return "";
   return new Intl.DateTimeFormat(localeFor(language), {
     year: "numeric",
     month: "long",

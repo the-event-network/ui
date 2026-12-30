@@ -5,8 +5,10 @@ import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
-import handleError from "@/utils/handleError";
+import handleError, { getErrorMessage } from "@/utils/handleError";
+import { notifySuccess } from "@/utils/notify";
 import { createEvent } from "@/services/event";
 import { setRefetch } from "@/state/common";
 import { Formik } from "formik";
@@ -22,7 +24,6 @@ import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
 import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
-import { toast } from "react-toastify";
 import { T } from "@/theme";
 
 interface IAddEventScreen2Props {
@@ -37,18 +38,21 @@ export default function AddEventScreen2({
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const submitEvent = async (values: EventForm) => {
+    setSubmitError(null);
     try {
       const payload: EventForm = { ...values };
       if (payload.img) {
         payload.img = await uploadImage(payload.img);
       }
       await createEvent(payload);
-      toast.success(t("events.created"));
+      notifySuccess(t("events.created"));
       dispatch(setRefetch());
       navigation.navigate("home");
     } catch (err) {
+      setSubmitError(getErrorMessage(err));
       handleError(err);
     }
   };
@@ -129,6 +133,9 @@ export default function AddEventScreen2({
               </View>
 
               <View style={styles.actions}>
+                {submitError ? (
+                  <Text style={styles.errorText}>{submitError}</Text>
+                ) : null}
                 <GenericButton
                   onPress={handleSubmit}
                   text={t("events.publish")}
@@ -205,5 +212,12 @@ const styles = StyleSheet.create({
   primaryButton: {
     width: "80%",
     paddingVertical: 16,
+  },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 14,
+    textAlign: "center",
+    marginBottom: 12,
+    paddingHorizontal: 16,
   },
 });

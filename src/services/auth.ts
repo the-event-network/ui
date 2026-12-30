@@ -15,7 +15,7 @@ export async function login(loginData: LoginForm): Promise<LoginResponse> {
   return data;
 }
 
-export async function createUser(user: Partial<UserForm>) {
-  const { data } = await client.post("/auth/signup", user);
+export async function createUser(user: Partial<UserForm>): Promise<string> {
+  const { data } = await client.post<string>("/auth/signup", user);
   return data;
 }

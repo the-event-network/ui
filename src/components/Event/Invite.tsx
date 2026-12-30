@@ -9,7 +9,7 @@ import EventResponse from "@/interfaces/responses/Event";
 import IOption from "@/interfaces/Option";
 import handleError from "@/utils/handleError";
 import fromResponseToForm from "@/utils/event/fromResponseToForm";
-import { toast } from "react-toastify";
+import { notifySuccess } from "@/utils/notify";
 import fromResponsesToOptionSelect from "@/utils/user/fromResponsesToOptionSelect";
 import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
@@ -48,7 +48,7 @@ const EventInvite = ({ event }: IEventInviteProps) => {
     try {
       const form = fromResponseToForm(event);
       await inviteUsers(invited, form, sendMethod.value);
-      toast.success(t("event.invitesSent"));
+      notifySuccess(t("event.invitesSent"));
     } catch (err) {
       handleError(err);
     }

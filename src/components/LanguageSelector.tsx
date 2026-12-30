@@ -30,6 +30,8 @@ export default function LanguageSelector({
           <TouchableOpacity
             key={option.value}
             testID={`language-${option.value}`}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
             style={[styles.option, active && styles.optionActive]}
             onPress={() => setLanguage(option.value)}
           >
@@ -42,13 +44,15 @@ export default function LanguageSelector({
       {includeNone && (
         <TouchableOpacity
           testID="language-none"
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeValue === "" }}
           style={[styles.option, activeValue === "" && styles.optionActive]}
           onPress={() => setLanguage("")}
         >
           <Text
             style={[styles.label, activeValue === "" && styles.labelActive]}
           >
-            {t("common.none")}
+            {t("language.none")}
           </Text>
         </TouchableOpacity>
       )}
@@ -62,8 +66,11 @@ const styles = StyleSheet.create({
     gap: 6,
     flexWrap: "wrap",
     justifyContent: "flex-end",
+    flexShrink: 1,
   },
   option: {
+    minHeight: 40,
+    justifyContent: "center",
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: T.radius.md,

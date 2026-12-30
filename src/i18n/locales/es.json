@@ -12,7 +12,13 @@
     "uploadImage": "Subir imagen",
     "selectItems": "Seleccionar elementos",
     "none": "Ninguno",
-    "language": "Idioma"
+    "language": "Idioma",
+    "errorTitle": "Error",
+    "successTitle": "Listo",
+    "searchPlaceholder": "Escribe para buscar...",
+    "noResults": "Sin resultados",
+    "selectedItems": "{count} seleccionados",
+    "selectedOne": "1 seleccionado"
   },
   "nav": {
     "home": "Inicio",
@@ -104,7 +110,9 @@
     "publish": "Publicar evento",
     "created": "Evento creado correctamente",
     "updated": "Evento actualizado correctamente",
-    "private": "Evento privado"
+    "private": "Evento privado",
+    "countrySearch": "Buscar país...",
+    "countryNone": "Sin país"
   },
   "event": {
     "description": "Descripción",
@@ -148,7 +156,8 @@
     "deleteError": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
     "imageUpdated": "Imagen de perfil actualizada correctamente",
     "countrySaved": "País actualizado",
-    "languageSaved": "Idioma actualizado"
+    "languageSaved": "Idioma actualizado",
+    "deleteDeleting": "Eliminando..."
   },
   "contact": {
     "friends": "Amigos",
@@ -165,7 +174,9 @@
     "country": "País",
     "addFriend": "Agregar amigo",
     "removeFriend": "Eliminar amigo",
-    "username": "Usuario"
+    "username": "Usuario",
+    "rating": "Calificación",
+    "webUnavailable": "La búsqueda en contactos está disponible en la app móvil. Agrega amigos desde tu lista de Contactos."
   },
   "preferences": {
     "eyebrow": "Personaliza",
@@ -229,10 +240,22 @@
     "invalidLanguage": "Idioma no válido.",
     "invalidBody": "Solicitud no válida. Revisa los datos ingresados.",
     "notFound": "No encontrado.",
-    "userNotFound": "Usuario no encontrado."
+    "userNotFound": "Usuario no encontrado.",
+    "usernameInUse": "El nombre de usuario ya está en uso.",
+    "emailInUse": "El correo electrónico ya está en uso.",
+    "phoneInUse": "El número de teléfono ya está en uso.",
+    "invalidEmail": "Correo electrónico no válido.",
+    "invalidPhone": "Número de teléfono no válido.",
+    "invalidBirthdate": "Fecha de nacimiento no válida.",
+    "invalidDate": "Fecha no válida.",
+    "eventAlreadyExists": "El evento ya existe.",
+    "invalidFriendId": "Id de amigo no válido.",
+    "cannotUseSelfAsFriend": "No puedes agregarte a ti mismo como amigo.",
+    "tooManyContacts": "Demasiados contactos (máximo 500 por lista)."
   },
   "language": {
     "english": "English",
-    "spanish": "Español"
+    "spanish": "Español",
+    "none": "Ninguno (seguir dispositivo)"
   }
 }

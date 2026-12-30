@@ -15,7 +15,7 @@ import {
 } from "../state/user";
 import { Navbar } from "../components/Navbar";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { getLoginErrorMessage } from "@/utils/handleError";
+import handleError, { getLoginErrorMessage } from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import { login } from "@/services/auth";
 import { applyUserLanguage } from "@/i18n";
@@ -29,6 +29,7 @@ import GenericButton from "@/components/GenericButton";
 import { clearSessionExpired, setRefresh } from "@/state/common";
 import { RootState } from "@/state/store";
 import loginInitialValues from "@/common/loginInitialValues";
+import { loadPersonalSections } from "@/utils/sections";
 import { T } from "@/theme";
 
 export default function LoginScreen() {
@@ -55,19 +56,28 @@ export default function LoginScreen() {
         return;
       }
       dispatch(setUser(user));
-      await applyUserLanguage(user.language);
-
-      const [mine, created, recommended] = await Promise.all([
-        getUserEvents(),
-        getCreatedEvents(),
-        getRecommendedEvents(),
-      ]);
-      dispatch(setUserEvents(mine.data));
-      dispatch(setCreatedEvents(created.data));
-      dispatch(setRecommendedEvents(recommended.data));
-
+      try {
+        await applyUserLanguage(user.language);
+      } catch (err) {
+        handleError(err);
+      }
       dispatch(setRefresh());
       navigation.navigate("home");
+
+      const sections = await loadPersonalSections({
+        recommended: getRecommendedEvents,
+        myEvents: getUserEvents,
+        created: getCreatedEvents,
+      });
+      if (!sections.recommended.error) {
+        dispatch(setRecommendedEvents(sections.recommended.data));
+      }
+      if (!sections.myEvents.error) {
+        dispatch(setUserEvents(sections.myEvents.data));
+      }
+      if (!sections.created.error) {
+        dispatch(setCreatedEvents(sections.created.data));
+      }
     } catch (err) {
       setLoginError(getLoginErrorMessage(err));
     }

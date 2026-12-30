@@ -1,6 +1,7 @@
 import { ConfigProvider, DatePicker, Space, theme } from "antd";
 import enUS from "antd/locale/en_US";
 import esES from "antd/locale/es_ES";
+import dayjs from "dayjs";
 import { useFormikContext } from "formik";
 import { useTranslation } from "react-i18next";
 import EventForm from "@/interfaces/forms/Event";
@@ -18,7 +19,8 @@ const DatetimePickerWeb = ({
 }: IDatetimePickerProps) => {
   const { i18n } = useTranslation();
   const isSpanish = i18n.language === "es";
-  const { setFieldValue } = useFormikContext<EventForm>();
+  const { values, setFieldValue } = useFormikContext<EventForm>();
+  const value = values[field as keyof EventForm] as string | undefined;
   return (
     <ConfigProvider
       locale={isSpanish ? esES : enUS}
@@ -26,6 +28,7 @@ const DatetimePickerWeb = ({
     >
       <Space direction="vertical" size={12}>
         <DatePicker
+          value={value ? dayjs(value) : null}
           showTime={!dateOnly}
           showSecond={false}
           onChange={(date) => {

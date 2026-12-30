@@ -17,7 +17,7 @@ import { fromDateToDateDescription } from "@/utils/formatDate";
 import { editUser } from "@/services/user";
 import { useDispatch } from "react-redux";
 import { updateUser } from "@/state/user";
-import { toast } from "react-toastify";
+import { notifyError } from "@/utils/notify";
 
 interface IChangeData {
   placeholder: string;
@@ -42,7 +42,7 @@ export const ChangeData = ({
     try {
       const error = errors[field as keyof UserForm];
       if (error) {
-        toast.error(String(error));
+        notifyError(String(error));
         return;
       }
 

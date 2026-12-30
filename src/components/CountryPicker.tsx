@@ -4,6 +4,7 @@ import DropDownPicker from "react-native-dropdown-picker";
 import { useTranslation } from "react-i18next";
 import { normalizeLanguage } from "@/i18n";
 import { getCountries } from "@/utils/countries";
+import { useDropdownLocale } from "@/hooks/useDropdownLocale";
 
 interface ICountryPickerProps {
   value: string;
@@ -21,35 +22,37 @@ export default function CountryPicker({
   testID,
 }: ICountryPickerProps) {
   const { t, i18n } = useTranslation();
-  const language = normalizeLanguage(i18n.language);
+  const { language, translation } = useDropdownLocale();
+  const activeLanguage = normalizeLanguage(i18n.language);
   const [open, setOpen] = useState(false);
 
   const items = useMemo(() => {
-    const countries = getCountries(language).map((country) => ({
+    const countries = getCountries(activeLanguage).map((country) => ({
       label: country.name,
       value: country.code,
     }));
     if (includeNone) {
-      return [{ label: t("common.none"), value: "" }, ...countries];
+      return [{ label: t("events.countryNone"), value: "" }, ...countries];
     }
     return countries;
-  }, [language, includeNone, t]);
+  }, [activeLanguage, includeNone, t]);
 
   return (
     <View style={styles.container}>
       <DropDownPicker
         open={open}
-        value={value || null}
+        value={value}
         items={items}
         setOpen={setOpen}
         setValue={(callback) => {
           const next =
-            typeof callback === "function" ? callback(value || null) : callback;
-          onChange(next ?? "");
+            typeof callback === "function" ? callback(value) : callback;
+          onChange(typeof next === "string" ? next : "");
         }}
-        onChangeValue={(next) => onChange(next ?? "")}
         searchable
-        searchPlaceholder={t("search.placeholder")}
+        searchPlaceholder={t("events.countrySearch")}
+        language={language}
+        translation={translation}
         placeholder={placeholder ?? t("events.countryPlaceholder")}
         testID={testID}
         listMode="MODAL"
@@ -59,6 +62,17 @@ export default function CountryPicker({
         placeholderStyle={styles.placeholder}
         listItemLabelStyle={styles.text}
         selectedItemLabelStyle={styles.selectedText}
+        searchTextInputProps={{
+          style: {
+            color: "#F0F0F0",
+            borderWidth: 1,
+            borderColor: "#3A3A3A",
+            borderRadius: 8,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            backgroundColor: "#1E1E1E",
+          },
+        }}
       />
     </View>
   );
@@ -67,7 +81,6 @@ export default function CountryPicker({
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    marginBottom: 16,
   },
   picker: {
     backgroundColor: "#1E1E1E",
