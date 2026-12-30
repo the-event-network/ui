@@ -37,8 +37,9 @@ or opening/updating a PR.
    ```
 
    The build typically takes 10–30 minutes. The script prints an expectation
-   line, relays EAS progress from stderr (redacting the token), keeps JSON stdout
-   pure, and reads the artifact URL from `artifacts.buildUrl` in that JSON.
+   line, relays EAS progress from stderr (redacting the token and signed URL
+   query strings), keeps JSON stdout pure, and reads the artifact URL from
+   `artifacts.buildUrl` in that JSON.
 
 4. Applies a timeout to the EAS command: default 90 minutes, configurable with
    `APK_UPDATE_TIMEOUT_MS` or `APK_UPDATE_TIMEOUT_MIN`. On expiry it kills the
@@ -86,11 +87,20 @@ or invalid file fails like any other error.
 ### Recovery after an interrupted run
 
 If a run is killed between replacing the APK and committing, restore the tracked
-file and remove any leftover temp file:
+file and remove any leftover temp file.
+
+POSIX:
 
 ```sh
 git checkout -- landing/public/apk/the-event-network.apk
 rm -f landing/public/apk/.the-event-network.apk.tmp-*
+```
+
+Windows PowerShell:
+
+```powershell
+git checkout -- landing/public/apk/the-event-network.apk
+Remove-Item landing/public/apk/.the-event-network.apk.tmp-* -ErrorAction SilentlyContinue
 ```
 
 ### Factoria pre-push integration

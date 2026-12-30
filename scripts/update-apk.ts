@@ -64,6 +64,8 @@ export interface CommandOptions {
   env: CommandEnv;
   timeoutMs?: number;
   onStderrLine?: (line: string) => void;
+  transformStderrLine?: (text: string) => string;
+  stderrRedactionLookbehind?: number;
 }
 
 export type CommandRunner = (
@@ -122,6 +124,26 @@ function appendLimited(
   state.size += slice.length;
 }
 
+function appendTailLimited(
+  chunks: Buffer[],
+  chunk: Buffer,
+  state: { size: number },
+): void {
+  chunks.push(chunk);
+  state.size += chunk.length;
+  while (state.size > MAX_OUTPUT_BYTES && chunks.length > 0) {
+    const excess = state.size - MAX_OUTPUT_BYTES;
+    const first = chunks[0];
+    if (first.length <= excess) {
+      chunks.shift();
+      state.size -= first.length;
+    } else {
+      chunks[0] = first.subarray(excess);
+      state.size -= excess;
+    }
+  }
+}
+
 function quoteCmdArg(arg: string): string {
   if (/^[A-Za-z0-9_./:=@-]+$/.test(arg)) {
     return arg;
@@ -144,6 +166,7 @@ export const runCommand: CommandRunner = (command, args, options) =>
       env: options.env as NodeJS.ProcessEnv,
       stdio: "pipe",
       windowsHide: true,
+      detached: process.platform !== "win32",
     });
     child.stdin.end();
     const stdoutChunks: Buffer[] = [];
@@ -155,11 +178,23 @@ export const runCommand: CommandRunner = (command, args, options) =>
     let settled = false;
     let timedOut = false;
     let timer: NodeJS.Timeout | undefined;
-    const flushLine = (line: string): void => {
+    const applyStderrTransform = (text: string): string =>
+      options.transformStderrLine ? options.transformStderrLine(text) : text;
+    const holdBack = options.stderrRedactionLookbehind ?? 0;
+    const emitLine = (line: string): void => {
       const text = line.trimEnd();
       if (text.length > 0) {
         options.onStderrLine?.(text);
       }
+    };
+    const flushLine = (line: string): void => {
+      const safe = applyStderrTransform(line);
+      let remaining = safe;
+      while (remaining.length > 2000) {
+        emitLine(remaining.slice(0, 2000));
+        remaining = remaining.slice(2000);
+      }
+      emitLine(remaining);
     };
     const processStderrText = (text: string): void => {
       if (!options.onStderrLine) {
@@ -171,9 +206,14 @@ export const runCommand: CommandRunner = (command, args, options) =>
       for (const part of parts) {
         flushLine(part);
       }
-      if (pendingLine.length > 2000) {
-        flushLine(pendingLine.slice(0, 2000));
-        pendingLine = pendingLine.slice(2000);
+      while (pendingLine.length > 2000 + holdBack) {
+        const safe = applyStderrTransform(pendingLine);
+        if (safe.length <= 2000) {
+          pendingLine = safe;
+          break;
+        }
+        emitLine(safe.slice(0, 2000));
+        pendingLine = safe.slice(2000);
       }
     };
     const finish = (result: CommandResult): void => {
@@ -187,22 +227,31 @@ export const runCommand: CommandRunner = (command, args, options) =>
       resolvePromise(result);
     };
     const terminateChild = (): void => {
-      if (
-        process.platform === "win32" &&
-        useShellShim &&
-        child.pid !== undefined
-      ) {
-        const killer = spawn(
-          "taskkill",
-          ["/pid", String(child.pid), "/T", "/F"],
-          { stdio: "ignore", windowsHide: true },
-        );
+      const pid = child.pid;
+      if (pid === undefined) {
+        child.kill();
+        return;
+      }
+      if (process.platform === "win32") {
+        const killer = spawn("taskkill", ["/pid", String(pid), "/T", "/F"], {
+          stdio: "ignore",
+          windowsHide: true,
+        });
         killer.on("error", () => {
           child.kill();
         });
+        killer.on("close", (code) => {
+          if (code !== 0) {
+            child.kill();
+          }
+        });
         return;
       }
-      child.kill();
+      try {
+        process.kill(-pid, "SIGKILL");
+      } catch {
+        child.kill();
+      }
     };
     if (options.timeoutMs !== undefined && options.timeoutMs > 0) {
       timer = setTimeout(() => {
@@ -214,7 +263,7 @@ export const runCommand: CommandRunner = (command, args, options) =>
       appendLimited(stdoutChunks, chunk, stdoutState);
     });
     child.stderr.on("data", (chunk: Buffer) => {
-      appendLimited(stderrChunks, chunk, stderrState);
+      appendTailLimited(stderrChunks, chunk, stderrState);
       processStderrText(stderrDecoder.write(chunk));
     });
     child.on("error", () => {
@@ -228,11 +277,14 @@ export const runCommand: CommandRunner = (command, args, options) =>
         }
       }
       const stderr = Buffer.concat(stderrChunks).toString("utf8");
+      const firstLine = nonEmptyLines(stderr)[0] ?? "";
       const spawnFailed =
         code === 9009 ||
-        /is not recognized as an internal or external command|command not found/i.test(
-          stderr,
-        );
+        code === 127 ||
+        /is not recognized as an internal or external command/i.test(
+          firstLine,
+        ) ||
+        /command not found/i.test(firstLine);
       finish({
         exitCode: timedOut ? 124 : (code ?? 1),
         stdout: Buffer.concat(stdoutChunks).toString("utf8"),
@@ -289,6 +341,9 @@ export async function readResponseWithLimit(
 export const downloadApk: Downloader = async (url, headers) => {
   const response = await fetch(url, { headers, redirect: "follow" });
   if (response.status < 200 || response.status >= 300) {
+    if (response.body) {
+      await response.body.cancel();
+    }
     return { status: response.status, body: Buffer.alloc(0) };
   }
   const body = await readResponseWithLimit(response);
@@ -374,6 +429,24 @@ export function redactSecret(text: string, secret: string): string {
   return text.split(secret).join("[REDACTED]");
 }
 
+export function redactSignedUrls(text: string): string {
+  return text.replace(/https?:\/\/[^\s"'<>]+/gi, (rawUrl) => {
+    try {
+      const url = new URL(rawUrl);
+      if (url.search.length > 0) {
+        return `${url.origin}${url.pathname}?[REDACTED]`;
+      }
+      return rawUrl;
+    } catch {
+      return "[REDACTED_URL]";
+    }
+  });
+}
+
+export function redactSensitiveText(text: string, secret: string): string {
+  return redactSignedUrls(redactSecret(text, secret));
+}
+
 function nonEmptyLines(text: string): string[] {
   return text
     .split(/\r?\n/)
@@ -391,7 +464,7 @@ function tailText(
   maxLines: number,
   maxChars: number,
 ): string {
-  const joined = nonEmptyLines(redactSecret(text, secret))
+  const joined = nonEmptyLines(redactSensitiveText(text, secret))
     .slice(-maxLines)
     .join("\n");
   return joined.length > maxChars
@@ -419,8 +492,9 @@ function extractErrorCode(error: unknown): string | undefined {
 
 function envWithoutSecret(env: CommandEnv, secretKey: string): CommandEnv {
   const filtered: CommandEnv = {};
+  const secretLower = secretKey.toLowerCase();
   for (const key of Object.keys(env)) {
-    if (key !== secretKey) {
+    if (key.toLowerCase() !== secretLower) {
       filtered[key] = env[key];
     }
   }
@@ -470,15 +544,11 @@ function createTempPath(targetPath: string): string {
 
 function writeFileAtomically(targetPath: string, bytes: Uint8Array): void {
   const tempPath = createTempPath(targetPath);
-  let created = false;
   try {
     writeFileSync(tempPath, bytes, { flag: "wx" });
-    created = true;
     renameSync(tempPath, targetPath);
   } catch (error) {
-    if (created) {
-      removeIfExists(tempPath);
-    }
+    removeIfExists(tempPath);
     throw error instanceof ApkUpdateError
       ? error
       : new ApkUpdateError("failed to replace APK file");
@@ -493,15 +563,27 @@ function restorePreviousApk(apkPath: string, previous: Buffer | null): void {
   writeFileAtomically(apkPath, previous);
 }
 
-function readLocalApk(cwd: string, apkFile: string): Buffer {
+function readLocalApk(cwd: string, apkFile: string, maxBytes: number): Buffer {
   const filePath = resolve(cwd, apkFile);
   if (!existsSync(filePath)) {
     throw new ApkUpdateError(`APK file not found: ${apkFile}`);
   }
-  if (!statSync(filePath).isFile()) {
+  const stats = statSync(filePath);
+  if (!stats.isFile()) {
     throw new ApkUpdateError(`APK file is not a regular file: ${apkFile}`);
   }
-  return readFileSync(filePath);
+  if (stats.size > maxBytes) {
+    throw new ApkUpdateError(
+      `APK artifact is too large (${formatMiB(stats.size)}; maximum ${formatMiB(maxBytes)})`,
+    );
+  }
+  const bytes = readFileSync(filePath);
+  if (bytes.byteLength > maxBytes) {
+    throw new ApkUpdateError(
+      `APK artifact is too large (${formatMiB(bytes.byteLength)}; maximum ${formatMiB(maxBytes)})`,
+    );
+  }
+  return bytes;
 }
 
 export function parseCliArgs(argv: readonly string[]): {
@@ -610,7 +692,7 @@ export async function updateApk(
     info(
       `Using local APK file ${options.apkFile} (offline mode; no EAS build; do not run this on a production branch)`,
     );
-    apkBytes = readLocalApk(cwd, options.apkFile);
+    apkBytes = readLocalApk(cwd, options.apkFile, maxDownloadBytes);
     validateApk(apkBytes);
   } else {
     mode = "eas";
@@ -623,8 +705,10 @@ export async function updateApk(
       cwd,
       env: { ...env, EXPO_TOKEN: token },
       timeoutMs,
+      transformStderrLine: (text) => redactSensitiveText(text, token),
+      stderrRedactionLookbehind: token.length,
       onStderrLine: (line) => {
-        info(redactSecret(line, token));
+        info(redactSensitiveText(line, token));
       },
     });
     if (buildResult.timedOut) {

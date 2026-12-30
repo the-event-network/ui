@@ -27,6 +27,8 @@ import {
   parseCliArgs,
   readResponseWithLimit,
   redactSecret,
+  redactSensitiveText,
+  redactSignedUrls,
   resolveTimeoutMs,
   runCommand,
   updateApk,
@@ -155,6 +157,33 @@ async function captureErrorMessage(promise: Promise<unknown>): Promise<string> {
     return error instanceof Error ? error.message : String(error);
   }
   return "";
+}
+
+function isPidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error: unknown) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? (error as { code?: unknown }).code
+        : undefined;
+    return code !== "ESRCH";
+  }
+}
+
+async function waitForPidExit(
+  pid: number,
+  timeoutMs: number,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (!isPidAlive(pid)) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return !isPidAlive(pid);
 }
 
 afterEach(() => {
@@ -295,6 +324,17 @@ describe("redaction helpers", () => {
     expect(redactSecret("nothing here", "")).toBe("nothing here");
   });
 
+  it("redacts signed URL query strings without hiding plain URLs", () => {
+    expect(
+      redactSignedUrls(`see ${ARTIFACT_URL} and https://expo.dev/builds`),
+    ).toBe(
+      "see https://storage.googleapis.com/expo-artifacts/build.apk?[REDACTED] and https://expo.dev/builds",
+    );
+    expect(redactSensitiveText(`x ${ARTIFACT_URL} ${TOKEN}`, TOKEN)).toBe(
+      "x https://storage.googleapis.com/expo-artifacts/build.apk?[REDACTED] [REDACTED]",
+    );
+  });
+
   it("formats sizes in MiB", () => {
     expect(formatMiB(MIN_APK_BYTES)).toBe("20.0 MiB");
     expect(MAX_APK_DOWNLOAD_BYTES).toBe(300 * 1024 * 1024);
@@ -364,6 +404,119 @@ describe("runCommand", () => {
     expect(result.timedOut).toBe(true);
     expect(result.exitCode).toBe(124);
   });
+
+  it("kills grandchildren holding stdio open on timeout without hanging", async () => {
+    const script = `
+const { spawn } = require("node:child_process");
+const grandchild = spawn(process.execPath, ["-e", "setTimeout(() => undefined, 30000)"], { stdio: "inherit" });
+process.stdout.write(String(grandchild.pid) + "\\n");
+setTimeout(() => undefined, 30000);
+`;
+    const startedAt = Date.now();
+    const result = await runCommand(process.execPath, ["-e", script], {
+      cwd: process.cwd(),
+      env: {},
+      timeoutMs: 700,
+    });
+    const elapsedMs = Date.now() - startedAt;
+
+    expect(result.timedOut).toBe(true);
+    expect(result.exitCode).toBe(124);
+    expect(elapsedMs).toBeLessThan(8000);
+    const grandchildPid = Number(result.stdout.trim().split(/\r?\n/)[0] ?? "");
+    expect(Number.isInteger(grandchildPid) && grandchildPid > 0).toBe(true);
+    expect(await waitForPidExit(grandchildPid, 3000)).toBe(true);
+  });
+
+  it("line-buffers stderr across chunk boundaries and flushes on close", async () => {
+    const script = `
+const chunks = [
+  Buffer.from("first-line\\nsecond-"),
+  Buffer.from("part\\ncrlf-\\r"),
+  Buffer.from("\\nafter-crlf\\n"),
+  Buffer.from([0xf0, 0x9f]),
+  Buffer.from([0x98, 0x80]),
+  Buffer.from(" utf8\\n"),
+  Buffer.from("x".repeat(2500) + "\\n"),
+  Buffer.from("tail-without-newline"),
+];
+(async () => {
+  for (const chunk of chunks) {
+    process.stderr.write(chunk);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  }
+})();
+`;
+    const lines: string[] = [];
+    const result = await runCommand(process.execPath, ["-e", script], {
+      cwd: process.cwd(),
+      env: {},
+      onStderrLine: (line) => lines.push(line),
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(lines).toEqual([
+      "first-line",
+      "second-part",
+      "crlf-",
+      "after-crlf",
+      "😀 utf8",
+      "x".repeat(2000),
+      "x".repeat(500),
+      "tail-without-newline",
+    ]);
+  });
+
+  it("applies the stderr transform before slicing long lines so secrets at the boundary are redacted", async () => {
+    const script = `
+const first = "a".repeat(1990) + ${JSON.stringify(TOKEN)} + "c".repeat(60);
+process.stderr.write(first);
+setTimeout(() => {
+  process.stderr.write("\\n");
+}, 40);
+`;
+    const lines: string[] = [];
+    const result = await runCommand(process.execPath, ["-e", script], {
+      cwd: process.cwd(),
+      env: {},
+      transformStderrLine: (text) => redactSecret(text, TOKEN),
+      stderrRedactionLookbehind: TOKEN.length,
+      onStderrLine: (line) => lines.push(line),
+    });
+    const joined = lines.join("\n");
+
+    expect(result.exitCode).toBe(0);
+    expect(joined).not.toContain(TOKEN);
+    expect(joined).toContain("[REDACTED]");
+    expect(lines).toEqual(["a".repeat(1990) + "[REDACTED]", "c".repeat(60)]);
+  });
+
+  it("keeps the rolling stderr tail instead of the first bytes", async () => {
+    const script = `const fs = require("node:fs");
+fs.writeSync(2, "x".repeat(5 * 1024 * 1024));
+fs.writeSync(2, "\\nTAIL-MARK\\n");
+`;
+    const result = await runCommand(process.execPath, ["-e", script], {
+      cwd: process.cwd(),
+      env: {},
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stderr.length).toBeLessThanOrEqual(4 * 1024 * 1024);
+    expect(result.stderr.trimEnd().endsWith("TAIL-MARK")).toBe(true);
+  });
+
+  it("only treats first-line missing-command output as a spawn failure", async () => {
+    const script = `process.stderr.write("log line\\ncommand not found\\n"); process.exit(2);`;
+    const result = await runCommand(process.execPath, ["-e", script], {
+      cwd: process.cwd(),
+      env: {},
+    });
+
+    expect(result.exitCode).toBe(2);
+    expect(result.spawnFailed).toBe(false);
+    expect(result.stderr).toContain("command not found");
+  });
 });
 
 describe("updateApk live mode", () => {
@@ -376,7 +529,7 @@ describe("updateApk live mode", () => {
 
     const result = await updateApk({
       cwd,
-      env: { EXPO_TOKEN: TOKEN },
+      env: { EXPO_TOKEN: TOKEN, expo_token: "lowercase-secret" },
       runner,
       download,
       info: (message) => infoMessages.push(message),
@@ -427,6 +580,7 @@ describe("updateApk live mode", () => {
     expect(gitCalls.length).toBeGreaterThan(0);
     for (const call of gitCalls) {
       expect(call.env.EXPO_TOKEN).toBeUndefined();
+      expect(call.env.expo_token).toBeUndefined();
     }
     expect(calls.some((call) => call.args.includes("push"))).toBe(false);
 
@@ -439,15 +593,18 @@ describe("updateApk live mode", () => {
     expect(output).toContain("20.0 MiB");
     expect(output).toContain("created locally; nothing was pushed.");
     expect(output).not.toContain(TOKEN);
+    expect(output).not.toContain("lowercase-secret");
     expect(output).not.toContain(ARTIFACT_URL);
     expect(output).not.toContain("signature=");
   });
 
-  it("relays EAS stderr progress while redacting the token", async () => {
+  it("relays EAS stderr progress while redacting the token and signed URLs", async () => {
     const cwd = createRepo();
     const { runner } = createRunner({
       eas: (options) => {
-        options.onStderrLine?.(`uploading artifact token=${TOKEN}`);
+        options.onStderrLine?.(
+          `uploading artifact ${ARTIFACT_URL} token=${TOKEN}`,
+        );
         options.onStderrLine?.("build queued");
         return EAS_SUCCESS;
       },
@@ -464,9 +621,12 @@ describe("updateApk live mode", () => {
     });
 
     const output = infoMessages.join("\n");
-    expect(output).toContain("uploading artifact token=[REDACTED]");
+    expect(output).toContain(
+      "uploading artifact https://storage.googleapis.com/expo-artifacts/build.apk?[REDACTED] token=[REDACTED]",
+    );
     expect(output).toContain("build queued");
     expect(output).not.toContain(TOKEN);
+    expect(output).not.toContain("signature=");
   });
 
   it("sends the token to expo.dev artifact hosts only", async () => {
@@ -538,7 +698,8 @@ describe("updateApk live mode", () => {
     const beforeHead = headCommit(cwd);
     const stderrLines = Array.from(
       { length: 20 },
-      (_, index) => `line-${index + 1}${index === 19 ? ` token=${TOKEN}` : ""}`,
+      (_, index) =>
+        `line-${index + 1}${index === 19 ? ` token=${TOKEN} artifact=${ARTIFACT_URL}` : ""}`,
     );
     const { runner } = createRunner({
       eas: () => ({
@@ -555,10 +716,14 @@ describe("updateApk live mode", () => {
 
     expect(message).toContain("EAS build failed (exit code 2)");
     expect(message).toContain("line-20 token=[REDACTED]");
+    expect(message).toContain(
+      "artifact=https://storage.googleapis.com/expo-artifacts/build.apk?[REDACTED]",
+    );
     expect(message).not.toContain("line-5\n");
     expect(message).toContain(`Re-run manually: ${MANUAL_EAS_COMMAND}`);
     expect(message).not.toContain(TOKEN);
     expect(message).not.toContain(ARTIFACT_URL);
+    expect(message).not.toContain("signature=");
     expect(download).not.toHaveBeenCalled();
     expect(headCommit(cwd)).toBe(beforeHead);
     expect(commitCount(cwd)).toBe(1);
@@ -933,5 +1098,26 @@ describe("updateApk --apk-file mode", () => {
       true,
     );
     expect(existsSync(join(cwd, "dirty.txt"))).toBe(true);
+  });
+
+  it("rejects an oversized local APK file", async () => {
+    const cwd = createRepo();
+    const externalDir = createTempDir("apk-update-local-");
+    const sourcePath = join(externalDir, "large.apk");
+    writeFileSync(sourcePath, Buffer.alloc(50, 0x50));
+    const { runner } = createRunner();
+
+    await expect(
+      updateApk({
+        cwd,
+        env: {},
+        apkFile: sourcePath,
+        runner,
+        maxDownloadBytes: 10,
+      }),
+    ).rejects.toThrow(/too large/);
+
+    expect(commitCount(cwd)).toBe(1);
+    expectTreeUnchanged(cwd);
   });
 });
