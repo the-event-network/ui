@@ -1,9 +1,12 @@
-import { FaAndroid, FaGlobe } from 'react-icons/fa'
-import { FiDownload, FiCheck } from 'react-icons/fi'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import { FaAndroid, FaGlobe } from "react-icons/fa";
+import { FiDownload, FiCheck } from "react-icons/fi";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export default function Download() {
+  const { t } = useLanguage();
+
   return (
     <div className="page-layout">
       <div className="bg-grid" />
@@ -14,11 +17,9 @@ export default function Download() {
       <main>
         <div className="container">
           <div className="page-hero">
-            <p className="section-label">Download</p>
-            <h1 className="page-hero-title">Get The Event Network</h1>
-            <p className="page-hero-desc">
-              Choose your platform and start organizing events today.
-            </p>
+            <p className="section-label">{t("download.label")}</p>
+            <h1 className="page-hero-title">{t("download.title")}</h1>
+            <p className="page-hero-desc">{t("download.desc")}</p>
           </div>
 
           <section className="section" style={{ paddingTop: 0 }}>
@@ -27,18 +28,21 @@ export default function Download() {
                 <div className="download-card-icon feature-icon-purple">
                   <FaAndroid />
                 </div>
-                <span className="download-badge"><FiCheck /> Free</span>
-                <h2 className="download-card-title">Android App</h2>
+                <span className="download-badge">
+                  <FiCheck /> {t("download.free")}
+                </span>
+                <h2 className="download-card-title">
+                  {t("download.androidTitle")}
+                </h2>
                 <p className="download-card-desc">
-                  Download the native Android application for the full experience —
-                  create events, invite contacts, manage funds, and more.
+                  {t("download.androidDesc")}
                 </p>
                 <a
                   href="/apk/the-event-network.apk"
                   className="btn btn-primary"
                   download
                 >
-                  <FiDownload /> Download APK
+                  <FiDownload /> {t("download.downloadApk")}
                 </a>
               </div>
 
@@ -46,14 +50,15 @@ export default function Download() {
                 <div className="download-card-icon feature-icon-pink">
                   <FaGlobe />
                 </div>
-                <span className="download-badge"><FiCheck /> No install required</span>
-                <h2 className="download-card-title">Web Version</h2>
-                <p className="download-card-desc">
-                  Access The Event Network directly from your browser — no installation
-                  needed. Works on any device with an internet connection.
-                </p>
+                <span className="download-badge">
+                  <FiCheck /> {t("download.noInstall")}
+                </span>
+                <h2 className="download-card-title">
+                  {t("download.webTitle")}
+                </h2>
+                <p className="download-card-desc">{t("download.webDesc")}</p>
                 <a href="/app" className="btn btn-outline">
-                  <FaGlobe /> Open Web App
+                  <FaGlobe /> {t("download.openWebApp")}
                 </a>
               </div>
             </div>
@@ -63,5 +68,5 @@ export default function Download() {
 
       <Footer />
     </div>
-  )
+  );
 }

@@ -807,3 +807,34 @@ img {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+}
+
+.lang-option {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lang-option.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.footer .lang-toggle {
+  margin-top: 1rem;
+}
