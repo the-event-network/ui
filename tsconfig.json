@@ -59,10 +59,5 @@
   "include": [
     "src",
     "nativewind-env.d.ts"
-  ],
-  "references": [
-    {
-      "path": "./tsconfig.node.json"
-    }
   ]
 }

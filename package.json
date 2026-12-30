@@ -12,7 +12,8 @@
     "android": "expo run:android",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "test": "jest",
-    "sync-env": "npx tsx scripts/sync-env.ts"
+    "sync-env": "npx tsx scripts/sync-env.ts",
+    "apk:update": "tsx scripts/update-apk.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
