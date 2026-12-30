@@ -53,19 +53,19 @@ describe("Profile delete account flow", () => {
     );
     mockedDeleteAccount.mockResolvedValue();
 
-    const { getByTestId, findByText, findAllByText } = render(
+    const { getByTestId, findByText, findAllByText } = await render(
       <Provider store={store}>
         <ProfileScreen />
       </Provider>,
     );
 
-    fireEvent.press(getByTestId("delete-account-row"));
+    await fireEvent.press(getByTestId("delete-account-row"));
     expect(
       await findByText(
         "This permanently deletes your account and all your data. This action cannot be undone.",
       ),
     ).toBeTruthy();
-    fireEvent.press(getByTestId("confirm-dialog-confirm"));
+    await fireEvent.press(getByTestId("confirm-dialog-confirm"));
 
     await waitFor(() => {
       expect(mockedDeleteAccount).toHaveBeenCalledTimes(1);

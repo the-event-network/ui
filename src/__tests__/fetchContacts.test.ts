@@ -1,4 +1,4 @@
-jest.mock("expo-contacts", () => ({
+jest.mock("expo-contacts/legacy", () => ({
   requestPermissionsAsync: jest.fn(),
   getContactsAsync: jest.fn(),
   Fields: { PhoneNumbers: "phoneNumbers", Emails: "emails" },
@@ -7,7 +7,7 @@ jest.mock("@/services/user", () => ({
   matchContacts: jest.fn(),
 }));
 
-import * as Contacts from "expo-contacts";
+import * as Contacts from "expo-contacts/legacy";
 import { matchContacts } from "@/services/user";
 import { fetchContacts } from "@/utils/fetchContacts";
 

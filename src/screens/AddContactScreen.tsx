@@ -77,7 +77,7 @@ export default function AddContactScreen() {
         <View style={styles.content}>
           <View style={styles.headerRow}>
             <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-              <AntDesign name="back" size={20} color={T.text} />
+              <AntDesign name="arrow-left" size={20} color={T.text} />
             </TouchableOpacity>
             <Text style={styles.title}>{t("contact.addFriends")}</Text>
           </View>
