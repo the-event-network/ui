@@ -23,7 +23,7 @@ describe("AddContactScreen guest state", () => {
   });
 
   it("shows the same sign-in prompt as Contacts instead of calling contacts or hitting a 401", async () => {
-    const { findByText, queryByText } = render(
+    const { findByText, queryByText } = await render(
       <Provider store={store}>
         <AddContactScreen />
       </Provider>,

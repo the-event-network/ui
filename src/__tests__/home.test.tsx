@@ -95,7 +95,7 @@ describe("HomeScreen feed independence", () => {
     mockedMine.mockRejectedValue(new Error("my events down"));
     mockedCreated.mockRejectedValue(new Error("created down"));
 
-    const { findByText, findAllByText } = render(
+    const { findByText, findAllByText } = await render(
       <Provider store={store}>
         <HomeScreen />
       </Provider>,
@@ -122,7 +122,7 @@ describe("HomeScreen feed independence", () => {
       },
     });
 
-    const { findByText, getAllByText } = render(
+    const { findByText, getAllByText } = await render(
       <Provider store={store}>
         <HomeScreen />
       </Provider>,
@@ -146,7 +146,7 @@ describe("HomeScreen feed independence", () => {
       },
     });
 
-    const { findByText } = render(
+    const { findByText } = await render(
       <Provider store={store}>
         <HomeScreen />
       </Provider>,

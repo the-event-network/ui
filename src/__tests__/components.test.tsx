@@ -9,8 +9,8 @@ describe("localized components", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("shows the country and source label for a profile-based feed", () => {
-    const { getByText } = render(
+  it("shows the country and source label for a profile-based feed", async () => {
+    const { getByText } = await render(
       <CountryFeedHeader
         meta={{
           country: "MX",
@@ -25,8 +25,8 @@ describe("localized components", () => {
     expect(getByText("Based on your profile")).toBeTruthy();
   });
 
-  it("shows all events when source is none", () => {
-    const { getByText } = render(
+  it("shows all events when source is none", async () => {
+    const { getByText } = await render(
       <CountryFeedHeader
         meta={{
           country: null,
@@ -43,7 +43,7 @@ describe("localized components", () => {
 
   it("translates the country feed header to Spanish", async () => {
     await i18n.changeLanguage("es");
-    const { getByText } = render(
+    const { getByText } = await render(
       <CountryFeedHeader
         meta={{
           country: "MX",
@@ -58,10 +58,10 @@ describe("localized components", () => {
     expect(getByText("Según tu ubicación")).toBeTruthy();
   });
 
-  it("renders the confirmation dialog and invokes callbacks", () => {
+  it("renders the confirmation dialog and invokes callbacks", async () => {
     const onConfirm = jest.fn();
     const onCancel = jest.fn();
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId } = await render(
       <ConfirmDialog
         visible
         title="Delete account?"
@@ -73,14 +73,14 @@ describe("localized components", () => {
       />,
     );
     expect(getByText("This cannot be undone.")).toBeTruthy();
-    fireEvent.press(getByTestId("confirm-dialog-confirm"));
-    fireEvent.press(getByTestId("confirm-dialog-cancel"));
+    await fireEvent.press(getByTestId("confirm-dialog-confirm"));
+    await fireEvent.press(getByTestId("confirm-dialog-cancel"));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
-  it("allows the action row and buttons to wrap and shrink", () => {
-    const { getByTestId } = render(
+  it("allows the action row and buttons to wrap and shrink", async () => {
+    const { getByTestId } = await render(
       <ConfirmDialog
         visible
         title="Delete account?"
@@ -104,8 +104,8 @@ describe("localized components", () => {
     }
   });
 
-  it("shows a visible loading state and inline error in the confirmation dialog", () => {
-    const { getByText, getByTestId } = render(
+  it("shows a visible loading state and inline error in the confirmation dialog", async () => {
+    const { getByText, getByTestId } = await render(
       <ConfirmDialog
         visible
         title="Delete account?"

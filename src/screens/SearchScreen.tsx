@@ -1,4 +1,4 @@
-import { Text, View, TextInput, StyleSheet } from "react-native";
+import { Text, View, TextInputInstance, StyleSheet } from "react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import GenericInput from "../components/GenericInput";
 import { Navbar } from "../components/Navbar";
@@ -44,7 +44,7 @@ export default function SearchScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
   const { refetch } = useSelector((state: RootState) => state.common);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handlePress = async (event: EventResponse) => {
     try {

@@ -70,7 +70,7 @@ export default function ContactsScreen() {
                 <Text style={styles.count}>{filteredContacts.length}</Text>
               </View>
               <TouchableOpacity onPress={reload} style={styles.refreshButton}>
-                <AntDesign name="reload1" size={18} color={T.accent} />
+                <AntDesign name="reload" size={18} color={T.accent} />
               </TouchableOpacity>
             </View>
 

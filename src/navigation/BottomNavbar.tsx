@@ -15,10 +15,13 @@ import {
   AntDesign,
 } from "@expo/vector-icons";
 import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { bottomNavbarPadding } from "@/utils/layout";
 
 export default () => {
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+  const insets = useSafeAreaInsets();
 
   const handleDeepLink = async (event: { url: string }) => {
     const { url } = event;
@@ -50,7 +53,10 @@ export default () => {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View
+      testID="bottom-navbar"
+      style={[styles.container, { paddingBottom: bottomNavbarPadding(insets) }]}
+    >
       <TouchableOpacity
         style={styles.item}
         onPress={() => navigation.navigate("home")}

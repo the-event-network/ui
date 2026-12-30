@@ -47,6 +47,10 @@
         "./src/styles/*"
       ]
     },
+    "types": [
+      "jest",
+      "node"
+    ],
     "typeRoots": [
       "./src/types",
       "./node_modules/@types"

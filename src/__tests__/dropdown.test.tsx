@@ -42,6 +42,16 @@ import i18n from "@/i18n";
 import { T } from "@/theme";
 import CountryPicker from "@/components/CountryPicker";
 
+function flattenStyle(style: StyleProp<TextStyle> | undefined): TextStyle;
+function flattenStyle(style: StyleProp<ViewStyle> | undefined): ViewStyle;
+function flattenStyle(
+  style: StyleProp<ViewStyle | TextStyle> | undefined,
+): ViewStyle | TextStyle {
+  const flat = StyleSheet.flatten(style);
+  if (!flat) throw new Error("style not rendered");
+  return flat;
+}
+
 describe("CountryPicker localization and callback", () => {
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -50,7 +60,7 @@ describe("CountryPicker localization and callback", () => {
   });
 
   it("passes localized dropdown props and a country-specific search placeholder", async () => {
-    render(<CountryPicker value="" onChange={jest.fn()} />);
+    await render(<CountryPicker value="" onChange={jest.fn()} />);
     expect(captured.current?.language).toBe("EN");
     expect(captured.current?.searchPlaceholder).toBe("Search country...");
     expect(captured.current?.translation).toEqual(
@@ -63,18 +73,17 @@ describe("CountryPicker localization and callback", () => {
   });
 
   it("uses a dark modal background and dark item/search styles", async () => {
-    render(<CountryPicker value="" onChange={jest.fn()} />);
+    await render(<CountryPicker value="" onChange={jest.fn()} />);
     expect(captured.current?.theme).toBe("DARK");
     expect(
-      StyleSheet.flatten(captured.current?.modalContentContainerStyle)
+      flattenStyle(captured.current?.modalContentContainerStyle)
         .backgroundColor,
     ).toBe(T.bg);
     expect(
-      StyleSheet.flatten(captured.current?.listItemContainerStyle)
-        .backgroundColor,
+      flattenStyle(captured.current?.listItemContainerStyle).backgroundColor,
     ).toBe(T.bg);
     expect(
-      StyleSheet.flatten(captured.current?.selectedItemContainerStyle)
+      flattenStyle(captured.current?.selectedItemContainerStyle)
         .backgroundColor,
     ).toBe(T.bgElevated);
     expect(captured.current?.searchPlaceholderTextColor).toBe(T.textMuted);
@@ -82,17 +91,17 @@ describe("CountryPicker localization and callback", () => {
       T.textMuted,
     );
     expect(
-      StyleSheet.flatten(captured.current?.searchTextInputProps?.style)
+      flattenStyle(captured.current?.searchTextInputProps?.style)
         .backgroundColor,
     ).toBe(T.bgCard);
-    expect(StyleSheet.flatten(captured.current?.placeholderStyle).color).toBe(
+    expect(flattenStyle(captured.current?.placeholderStyle).color).toBe(
       T.textMuted,
     );
   });
 
   it("uses Spanish translations", async () => {
     await i18n.changeLanguage("es");
-    render(<CountryPicker value="MX" onChange={jest.fn()} />);
+    await render(<CountryPicker value="MX" onChange={jest.fn()} />);
     expect(captured.current?.language).toBe("ES");
     expect(captured.current?.searchPlaceholder).toBe("Buscar país...");
     expect(captured.current?.translation).toEqual(
@@ -103,9 +112,9 @@ describe("CountryPicker localization and callback", () => {
     );
   });
 
-  it("calls onChange once when a value is selected", () => {
+  it("calls onChange once when a value is selected", async () => {
     const onChange = jest.fn();
-    render(<CountryPicker value="" onChange={onChange} />);
+    await render(<CountryPicker value="" onChange={onChange} />);
     expect(captured.current?.onChangeValue).toBeUndefined();
     captured.current?.setValue?.((current: unknown) => {
       expect(current).toBe("");

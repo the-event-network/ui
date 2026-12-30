@@ -20,8 +20,8 @@ describe("PersonalSection", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("renders a localized error instead of hiding the section", () => {
-    const { getByText } = render(
+  it("renders a localized error instead of hiding the section", async () => {
+    const { getByText } = await render(
       <PersonalSection
         label="Recommended"
         events={[]}
@@ -34,8 +34,8 @@ describe("PersonalSection", () => {
     expect(getByText(i18n.t("errors.unknown"))).toBeTruthy();
   });
 
-  it("renders the empty state when there are no events", () => {
-    const { getByText } = render(
+  it("renders the empty state when there are no events", async () => {
+    const { getByText } = await render(
       <PersonalSection
         label="My Events"
         events={[]}
@@ -46,8 +46,8 @@ describe("PersonalSection", () => {
     expect(getByText("No enrolled events")).toBeTruthy();
   });
 
-  it("renders events when present", () => {
-    const { getByTestId } = render(
+  it("renders events when present", async () => {
+    const { getByTestId } = await render(
       <PersonalSection
         label="Created"
         events={[{ _id: "e1" } as never]}

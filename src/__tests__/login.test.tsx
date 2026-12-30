@@ -15,7 +15,6 @@ jest.mock("@/services/event", () => ({
 }));
 
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
-import { TextInput } from "react-native";
 import { Provider } from "react-redux";
 import i18n from "@/i18n";
 import store from "@/state/store";
@@ -59,16 +58,16 @@ describe("LoginScreen", () => {
     mockedCreated.mockRejectedValue(new Error("created down"));
     mockedRecommended.mockRejectedValue(new Error("recommended down"));
 
-    const { getAllByText, queryByText, UNSAFE_getAllByType } = render(
+    const { getAllByText, queryByText, root } = await render(
       <Provider store={store}>
         <LoginScreen />
       </Provider>,
     );
 
-    const inputs = UNSAFE_getAllByType(TextInput);
-    fireEvent.changeText(inputs[0], "ada");
-    fireEvent.changeText(inputs[1], "Secret1!");
-    fireEvent.press(getAllByText("Sign In")[1]);
+    const inputs = root?.queryAll((node) => node.type === "TextInput") ?? [];
+    await fireEvent.changeText(inputs[0], "ada");
+    await fireEvent.changeText(inputs[1], "Secret1!");
+    await fireEvent.press(getAllByText("Sign In")[1]);
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("home");
@@ -87,16 +86,16 @@ describe("LoginScreen", () => {
       },
     });
 
-    const { getAllByText, findByText, UNSAFE_getAllByType } = render(
+    const { getAllByText, findByText, root } = await render(
       <Provider store={store}>
         <LoginScreen />
       </Provider>,
     );
 
-    const inputs = UNSAFE_getAllByType(TextInput);
-    fireEvent.changeText(inputs[0], "ada");
-    fireEvent.changeText(inputs[1], "wrong");
-    fireEvent.press(getAllByText("Sign In")[1]);
+    const inputs = root?.queryAll((node) => node.type === "TextInput") ?? [];
+    await fireEvent.changeText(inputs[0], "ada");
+    await fireEvent.changeText(inputs[1], "wrong");
+    await fireEvent.press(getAllByText("Sign In")[1]);
 
     expect(await findByText(i18n.t("errors.invalidCredentials"))).toBeTruthy();
     expect(mockNavigate).not.toHaveBeenCalledWith("home");

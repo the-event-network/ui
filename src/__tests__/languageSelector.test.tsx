@@ -13,7 +13,7 @@ describe("LanguageSelector active state", () => {
   it("highlights the active resolved language, not a stale profile language", async () => {
     store.dispatch(updateUser({ language: "en" }));
     await i18n.changeLanguage("es");
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <Provider store={store}>
         <LanguageSelector includeNone />
       </Provider>,
