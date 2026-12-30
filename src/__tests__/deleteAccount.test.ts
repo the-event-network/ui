@@ -18,7 +18,7 @@ const mockedTokenStorage = jest.mocked(tokenStorage);
 describe("deleteAccountAndClear", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("deletes the account, clears the token and resets session state", async () => {
+  it("deletes the account, clears the token and resets session state without remounting Home", async () => {
     mockedDelete.mockResolvedValue();
     mockedTokenStorage.remove.mockResolvedValue();
     const dispatch = jest.fn();
@@ -29,7 +29,7 @@ describe("deleteAccountAndClear", () => {
     expect(mockedTokenStorage.remove).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith(clearUser());
     expect(dispatch).toHaveBeenCalledWith(clearSessionExpired());
-    expect(dispatch).toHaveBeenCalledWith(setRefresh());
+    expect(dispatch).not.toHaveBeenCalledWith(setRefresh());
   });
 
   it("keeps the session intact when the API call fails", async () => {

@@ -29,4 +29,10 @@ describe("locale-aware formatting", () => {
     expect(formatDistance(3.2, "es")).toBe("3,2 km");
     expect(formatDistance(12.4, "en")).toBe("12 km");
   });
+
+  it("returns an empty string for invalid dates instead of raw input", () => {
+    expect(formatDate("not-a-date", "en")).toBe("");
+    expect(formatDate("2027-13-40T99:99:99Z", "es")).toBe("");
+    expect(fromDateToDateDescription("not-a-date", "en")).toBe("");
+  });
 });

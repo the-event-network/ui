@@ -77,4 +77,24 @@ describe("localized components", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
+
+  it("shows a visible loading state and inline error in the confirmation dialog", () => {
+    const { getByText, getByTestId } = render(
+      <ConfirmDialog
+        visible
+        title="Delete account?"
+        message="This cannot be undone."
+        cancelLabel="Cancel"
+        confirmLabel="Delete account"
+        loadingLabel="Deleting..."
+        errorMessage="Could not delete"
+        loading
+        onCancel={jest.fn()}
+        onConfirm={jest.fn()}
+      />,
+    );
+    expect(getByText("Deleting...")).toBeTruthy();
+    expect(getByText("Could not delete")).toBeTruthy();
+    expect(getByTestId("confirm-dialog-loading")).toBeTruthy();
+  });
 });

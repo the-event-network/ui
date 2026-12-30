@@ -90,6 +90,65 @@ describe("error mapping", () => {
     );
   });
 
+  it("maps duplicate-account and validation messages", () => {
+    expect(getErrorMessage(apiError(400, "Username already in use"))).toBe(
+      i18n.t("errors.usernameInUse"),
+    );
+    expect(getErrorMessage(apiError(400, "Email already in use"))).toBe(
+      i18n.t("errors.emailInUse"),
+    );
+    expect(getErrorMessage(apiError(400, "Phone number already in use"))).toBe(
+      i18n.t("errors.phoneInUse"),
+    );
+    expect(getErrorMessage(apiError(400, "Invalid email"))).toBe(
+      i18n.t("errors.invalidEmail"),
+    );
+    expect(getErrorMessage(apiError(400, "Invalid phone number"))).toBe(
+      i18n.t("errors.invalidPhone"),
+    );
+    expect(getErrorMessage(apiError(400, "Invalid birthdate"))).toBe(
+      i18n.t("errors.invalidBirthdate"),
+    );
+    expect(getErrorMessage(apiError(400, "Invalid date"))).toBe(
+      i18n.t("errors.invalidDate"),
+    );
+    expect(getErrorMessage(apiError(400, "Event already exists"))).toBe(
+      i18n.t("errors.eventAlreadyExists"),
+    );
+    expect(getErrorMessage(apiError(400, "Invalid friend id"))).toBe(
+      i18n.t("errors.invalidFriendId"),
+    );
+    expect(
+      getErrorMessage(apiError(400, "Cannot use yourself as a friend")),
+    ).toBe(i18n.t("errors.cannotUseSelfAsFriend"));
+    expect(
+      getErrorMessage(apiError(400, "Too many contacts (max 500 per list)")),
+    ).toBe(i18n.t("errors.tooManyContacts"));
+  });
+
+  it("does not resolve prototype keys as mapped messages", () => {
+    expect(getErrorMessage(apiError(400, "toString"))).toBe(
+      i18n.t("errors.unknown"),
+    );
+    expect(getErrorMessage(apiError(400, "constructor"))).toBe(
+      i18n.t("errors.unknown"),
+    );
+  });
+
+  it("only uses rate-limit keys in 429 responses", () => {
+    expect(getErrorMessage(apiError(429, "Invalid country code"))).toBe(
+      i18n.t("errors.tooManyRequests"),
+    );
+    expect(getLoginErrorMessage(apiError(429, "Invalid language"))).toBe(
+      i18n.t("errors.tooManyRequests"),
+    );
+    expect(
+      getErrorMessage(
+        apiError(429, "Too many signup attempts, please try again later"),
+      ),
+    ).toBe(i18n.t("errors.tooManySignup"));
+  });
+
   it("never surfaces raw English API messages in Spanish", async () => {
     await i18n.changeLanguage("es");
     const unknown = getErrorMessage(apiError(400, "Weird backend detail"));

@@ -26,6 +26,7 @@ import {
   getUserById,
   getUserFriends,
   matchContacts,
+  removeFriend,
 } from "@/services/user";
 import {
   getEvents,
@@ -35,6 +36,8 @@ import {
   getCreatedEvents,
   createEvent,
   toEventPayload,
+  getEvent,
+  deleteEvent,
 } from "@/services/event";
 import * as userService from "@/services/user";
 import { getGeo } from "@/services/geo";
@@ -179,6 +182,19 @@ describe("user service", () => {
     expect(mockedClient.get).toHaveBeenCalledWith("/users/u1");
   });
 
+  it("encodes server ids in URL path params", async () => {
+    mockedClient.get.mockResolvedValue({ data: profile });
+    await getUserById("a/b?c");
+    expect(mockedClient.get).toHaveBeenCalledWith("/users/a%2Fb%3Fc");
+
+    mockedClient.put.mockResolvedValue({ data: {} });
+    await removeFriend("u1", "f/1");
+    expect(mockedClient.put).toHaveBeenCalledWith(
+      "/users/remove-friend/f%2F1",
+      { userId: "u1" },
+    );
+  });
+
   it("loads friends as public profiles", async () => {
     mockedClient.get.mockResolvedValue({ data: { data: [profile], total: 1 } });
     await getUserFriends();
@@ -255,5 +271,15 @@ describe("event service", () => {
     });
     expect(payload.latitude).toBe(19.04);
     expect(payload.longitude).toBe(-98.2);
+  });
+
+  it("encodes event ids in path params", async () => {
+    mockedClient.get.mockResolvedValue({ data: {} });
+    await getEvent("e/1?x");
+    expect(mockedClient.get).toHaveBeenCalledWith("/events/e%2F1%3Fx");
+
+    mockedClient.delete.mockResolvedValue({ data: {} });
+    await deleteEvent("e/1");
+    expect(mockedClient.delete).toHaveBeenCalledWith("/events/e%2F1");
   });
 });
