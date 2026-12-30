@@ -1,6 +1,11 @@
 import * as Yup from "yup";
+import i18n from "@/i18n";
 
-export default Yup.object().shape({
-  username: Yup.string().required("Username is required"),
-  password: Yup.string().required("Password is required"),
-});
+const t = (key: string) => String(i18n.t(key));
+
+export default function createLoginSchema() {
+  return Yup.object().shape({
+    username: Yup.string().required(t("validation.usernameRequired")),
+    password: Yup.string().required(t("validation.passwordRequired")),
+  });
+}

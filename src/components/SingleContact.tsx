@@ -1,17 +1,22 @@
 import { Dimensions, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { getCountryName } from "@/utils/countries";
 
 interface ISingleContactProps {
-  phone: string;
   username: string;
+  country?: string | null;
 }
 
 const windowWidth = Dimensions.get("window").width;
 
-export default ({ phone, username }: ISingleContactProps) => {
+export default ({ username, country }: ISingleContactProps) => {
+  const { i18n } = useTranslation();
+  const countryName = country ? getCountryName(country, i18n.language) : "";
+
   return (
     <View style={styles.container}>
       <Text style={styles.username}>{username}</Text>
-      <Text style={styles.phone}>{phone}</Text>
+      {!!countryName && <Text style={styles.country}>{countryName}</Text>}
     </View>
   );
 };
@@ -31,7 +36,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 18,
   },
-  phone: {
+  country: {
     color: "#fff",
     position: "absolute",
     left: "70%",

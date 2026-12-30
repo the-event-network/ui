@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import { getErrorMessage } from "@/utils/handleError";
 import { T } from "@/theme";
 
@@ -22,6 +23,8 @@ export default function AsyncState({
   onRetry,
   children,
 }: IAsyncStateProps) {
+  const { t } = useTranslation();
+
   if (loading) {
     return (
       <View style={styles.container}>
@@ -44,7 +47,7 @@ export default function AsyncState({
             style={styles.retry}
             onPress={onRetry}
           >
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t("common.retry")}</Text>
           </TouchableOpacity>
         )}
       </View>

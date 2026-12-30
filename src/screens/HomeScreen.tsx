@@ -1,29 +1,44 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { Navbar } from "@/components/Navbar";
 import { SwiperComponent } from "@/components/SwiperComponent";
 import { MainEvent } from "@/components/MainEvent";
-import { getAllEvents, getEvent, getRecommendedEvents } from "@/services/event";
+import CountryFeedHeader from "@/components/CountryFeedHeader";
+import {
+  getEvent,
+  getCreatedEvents,
+  getEvents,
+  getRecommendedEvents,
+  getUserEvents,
+} from "@/services/event";
 import { getUser } from "@/services/user";
 import { useSelector, useDispatch } from "react-redux";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { setSelectedEvent, setAuthor } from "@/state/selectedEvent";
-import { setUser, setRecommendedEvents } from "@/state/user";
+import {
+  setUser,
+  setRecommendedEvents,
+  setUserEvents,
+  setCreatedEvents,
+} from "@/state/user";
 import { setEvents } from "@/state/events";
 import { RootState } from "@/state/store";
 import EventResponse from "@/interfaces/responses/Event";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import handleError from "@/utils/handleError";
-import { isTokenExpired } from "@/utils/token";
 import { useResource } from "@/hooks/useResource";
 import AsyncState from "@/components/AsyncState";
 import AppScrollView from "@/components/AppScrollView";
+import { getCountryName } from "@/utils/countries";
+import { getCreator } from "@/utils/event/creator";
 import { T } from "@/theme";
 
 export default function HomeScreen() {
+  const { t, i18n } = useTranslation();
   const user = useSelector((state: RootState) => state.user);
   const events = useSelector((state: RootState) => state.events);
   const { refetch } = useSelector((state: RootState) => state.common);
+  const userId = user._id;
 
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
@@ -32,7 +47,8 @@ export default function HomeScreen() {
     try {
       const updatedEvent = await getEvent(event._id);
       dispatch(setSelectedEvent(updatedEvent));
-      dispatch(setAuthor(updatedEvent.createdBy));
+      const creator = getCreator(updatedEvent.createdBy);
+      if (creator) dispatch(setAuthor(creator));
       navigation.navigate("event-detail");
     } catch (err) {
       handleError(err);
@@ -40,72 +56,105 @@ export default function HomeScreen() {
   };
 
   const fetchData = async () => {
-    const token = await AsyncStorage.getItem("token");
-    if (!token || isTokenExpired(token)) {
-      const { data: evts } = await getAllEvents();
-      dispatch(setEvents(evts));
-      return;
+    const feed = await getEvents();
+    dispatch(setEvents(feed.data));
+
+    if (userId) {
+      const userData = await getUser();
+      dispatch(setUser(userData));
+      const [recommended, mine, created] = await Promise.all([
+        getRecommendedEvents(),
+        getUserEvents(),
+        getCreatedEvents(),
+      ]);
+      dispatch(setRecommendedEvents(recommended.data));
+      dispatch(setUserEvents(mine.data));
+      dispatch(setCreatedEvents(created.data));
+    } else {
+      dispatch(setRecommendedEvents([]));
+      dispatch(setUserEvents([]));
+      dispatch(setCreatedEvents([]));
     }
 
-    const userData = await getUser();
-    dispatch(setUser(userData));
-
-    if (userData.preferences?.[0]) {
-      const { data: recommendedEvents } = await getRecommendedEvents();
-      dispatch(setRecommendedEvents(recommendedEvents));
-    }
+    return feed;
   };
 
-  const { loading, error, reload } = useResource(fetchData, [refetch]);
+  const {
+    data: feed,
+    loading,
+    error,
+    reload,
+  } = useResource(fetchData, [refetch, userId]);
+
+  const meta = feed?.meta;
+  const feedEvents = feed?.data ?? events;
+  const hasCountry = Boolean(meta && meta.source !== "none" && meta.country);
+  const emptyMessage = hasCountry
+    ? t("home.emptyCountry", {
+        country: getCountryName(meta?.country, i18n.language),
+      })
+    : t("home.emptyEvents");
 
   return (
     <View style={styles.screen}>
       <Navbar />
       <AppScrollView contentContainerStyle={styles.scrollContent}>
         <AsyncState loading={loading} error={error} onRetry={reload}>
-          {events[0] && (
+          <CountryFeedHeader meta={meta} />
+
+          {feedEvents[0] ? (
             <MainEvent
-              event={events[0]}
-              title="Featured"
+              event={feedEvents[0]}
+              title={t("home.featured")}
               onPress={handlePress}
             />
-          )}
-
-          {user._id ? (
-            <View style={styles.sections}>
-              <SectionHeader label="Recommended" />
-              {user.recommendedEvents?.[0] ? (
-                <SwiperComponent
-                  events={user.recommendedEvents}
-                  onPress={handlePress}
-                />
-              ) : (
-                <Text style={styles.emptyText}>No recommendations yet</Text>
-              )}
-
-              <SectionHeader label="My Events" />
-              {user.events?.[0] ? (
-                <SwiperComponent events={user.events} onPress={handlePress} />
-              ) : (
-                <Text style={styles.emptyText}>No enrolled events</Text>
-              )}
-
-              <SectionHeader label="Created" />
-              {user.createdEvents?.[0] ? (
-                <SwiperComponent
-                  events={user.createdEvents}
-                  onPress={handlePress}
-                />
-              ) : (
-                <Text style={styles.emptyText}>No created events</Text>
-              )}
-            </View>
           ) : (
-            <View style={styles.sections}>
-              <SectionHeader label="All Events" />
-              <SwiperComponent events={events} onPress={handlePress} />
-            </View>
+            <Text style={styles.emptyText}>{emptyMessage}</Text>
           )}
+
+          <View style={styles.sections}>
+            {feedEvents[0] && (
+              <>
+                <SectionHeader label={t("home.allEvents")} />
+                <SwiperComponent events={feedEvents} onPress={handlePress} />
+              </>
+            )}
+
+            {userId && (
+              <>
+                <SectionHeader label={t("home.recommended")} />
+                {user.recommendedEvents?.[0] ? (
+                  <SwiperComponent
+                    events={user.recommendedEvents}
+                    onPress={handlePress}
+                  />
+                ) : (
+                  <Text style={styles.emptyText}>
+                    {t("home.emptyRecommended")}
+                  </Text>
+                )}
+
+                <SectionHeader label={t("home.myEvents")} />
+                {user.events?.[0] ? (
+                  <SwiperComponent events={user.events} onPress={handlePress} />
+                ) : (
+                  <Text style={styles.emptyText}>
+                    {t("home.emptyMyEvents")}
+                  </Text>
+                )}
+
+                <SectionHeader label={t("home.created")} />
+                {user.createdEvents?.[0] ? (
+                  <SwiperComponent
+                    events={user.createdEvents}
+                    onPress={handlePress}
+                  />
+                ) : (
+                  <Text style={styles.emptyText}>{t("home.emptyCreated")}</Text>
+                )}
+              </>
+            )}
+          </View>
         </AsyncState>
       </AppScrollView>
     </View>
@@ -163,5 +212,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 8,
     marginLeft: 2,
+    paddingHorizontal: 10,
+    marginTop: 12,
   },
 });

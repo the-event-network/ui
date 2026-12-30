@@ -1,6 +1,7 @@
 import { Image, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import fromDateToDateDescription from "../utils/fromDateToDateDescription";
+import { useTranslation } from "react-i18next";
+import { fromDateToDateDescription, formatDistance } from "@/utils/formatDate";
 import EventResponse from "@/interfaces/responses/Event";
 
 interface IMainEventProps {
@@ -10,6 +11,10 @@ interface IMainEventProps {
 }
 
 export const MainEvent = ({ event, onPress, title }: IMainEventProps) => {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const hasDistance = typeof event?.distanceKm === "number";
+
   return (
     <TouchableOpacity
       style={styles.container}
@@ -24,8 +29,12 @@ export const MainEvent = ({ event, onPress, title }: IMainEventProps) => {
         {title && <Text style={styles.badge}>{title}</Text>}
         <Text style={styles.title}>{event?.title}</Text>
         <Text style={styles.subtitle}>
-          {event?.start_date && fromDateToDateDescription(event?.start_date)}
+          {event?.start_date &&
+            fromDateToDateDescription(event.start_date, language)}
           {event?.category?.name ? `  ·  ${event.category.name}` : ""}
+          {hasDistance
+            ? `  ·  ${formatDistance(event.distanceKm as number, language)}`
+            : ""}
         </Text>
       </LinearGradient>
     </TouchableOpacity>

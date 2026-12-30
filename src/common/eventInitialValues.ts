@@ -1,9 +1,10 @@
 import EventForm from "@/interfaces/forms/Event";
 
-export default {
+const eventInitialValues: EventForm = {
   title: "",
   description: "",
   location: "",
+  country: "",
   start_date: "",
   end_date: "",
   img: "",
@@ -14,4 +15,6 @@ export default {
   category: "Default",
   link_to_pay: "",
   private: false,
-} as EventForm;
+};
+
+export default eventInitialValues;

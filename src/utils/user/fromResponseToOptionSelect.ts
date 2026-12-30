@@ -1,9 +1,9 @@
 import IOptionSelect from "@/interfaces/OptionSelect";
-import UserResponse from "@/interfaces/responses/User";
+import { PublicProfile } from "@/interfaces/responses/User";
 
-export default (user: UserResponse) => {
+export default (user: PublicProfile) => {
   return {
     id: user._id,
-    name: user.email,
+    name: user.username,
   } as IOptionSelect;
 };

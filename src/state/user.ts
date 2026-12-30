@@ -1,9 +1,10 @@
 import EventResponse from "@/interfaces/responses/Event";
-import UserResponse from "@/interfaces/responses/User";
+import { OwnProfile } from "@/interfaces/responses/User";
 import { createSlice } from "@reduxjs/toolkit";
 
-interface UserState extends UserResponse {
+interface UserState extends OwnProfile {
   recommendedEvents: EventResponse[];
+  events: EventResponse[];
   createdEvents: EventResponse[];
 }
 
@@ -17,6 +18,8 @@ const initialState: UserState = {
   birthdate: "",
   phone: "",
   profile_img: "",
+  country: null,
+  language: null,
   events: [],
   createdEvents: [],
   recommendedEvents: [],
@@ -27,54 +30,43 @@ const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    setUser: (_, action) => action.payload,
-    updateUser: (state, action) => {
-      const newState = { ...state, ...action.payload };
-      return newState;
-    },
+    setUser: (state, action: { payload: Partial<OwnProfile> }) => ({
+      ...state,
+      ...action.payload,
+    }),
+    updateUser: (state, action) => ({ ...state, ...action.payload }),
     clearUser: () => initialState,
-    setUserEvents: (state, action) => {
-      let newState = { ...state };
-      newState.events = action.payload;
-      return newState;
-    },
-    setCreatedEvents: (state, action) => {
-      let newState = { ...state };
-      newState.createdEvents = action.payload;
-      return newState;
-    },
-    setRecommendedEvents: (state, action) => {
-      let newState = { ...state };
-      newState.recommendedEvents = action.payload;
-      return newState;
-    },
-    addUserEvent: (state, action) => {
-      let newState = { ...state };
-      newState.events = newState.events.concat([action.payload]);
-      return newState;
-    },
-    removeUserEvent: (state, action) => {
-      let newState = { ...state };
-      newState.events = newState.events.filter(
+    setUserEvents: (state, action) => ({
+      ...state,
+      events: action.payload,
+    }),
+    setCreatedEvents: (state, action) => ({
+      ...state,
+      createdEvents: action.payload,
+    }),
+    setRecommendedEvents: (state, action) => ({
+      ...state,
+      recommendedEvents: action.payload,
+    }),
+    addUserEvent: (state, action) => ({
+      ...state,
+      events: state.events.concat([action.payload]),
+    }),
+    removeUserEvent: (state, action) => ({
+      ...state,
+      events: state.events.filter((item) => item._id !== action.payload),
+    }),
+    setPreferences: (state, action) => ({
+      ...state,
+      preferences: action.payload,
+    }),
+    removeEventFromUser: (state, action) => ({
+      ...state,
+      events: state.events.filter((item) => item._id !== action.payload),
+      createdEvents: state.createdEvents.filter(
         (item) => item._id !== action.payload,
-      );
-      return newState;
-    },
-    setPreferences: (state, action) => {
-      let newState = { ...state };
-      newState.preferences = action.payload;
-      return newState;
-    },
-    removeEventFromUser: (state, action) => {
-      let newState = { ...state };
-      newState.events = newState.events.filter(
-        (item) => item._id !== action.payload,
-      );
-      newState.createdEvents = newState.createdEvents.filter(
-        (item) => item._id !== action.payload,
-      );
-      return newState;
-    },
+      ),
+    }),
   },
 });
 

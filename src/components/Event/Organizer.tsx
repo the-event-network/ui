@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet } from "react-native";
 import { Entypo } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import EventResponse from "@/interfaces/responses/Event";
+import { getCreator } from "@/utils/event/creator";
 
 interface IEventOrganizerProps {
   event: EventResponse;
@@ -8,17 +10,28 @@ interface IEventOrganizerProps {
 }
 
 const EventOrganizer = ({ event, rating }: IEventOrganizerProps) => {
+  const { t, i18n } = useTranslation();
+  const creator = getCreator(event.createdBy);
+  const username = creator?.username ?? "";
+  const formattedRating =
+    typeof rating === "number"
+      ? new Intl.NumberFormat(i18n.language, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(rating)
+      : null;
+
   return (
     <View>
       <View style={styles.container}>
-        <Text style={styles.logoText}>Organizer</Text>
+        <Text style={styles.logoText}>{t("event.organizer")}</Text>
       </View>
       <View style={styles.container}>
-        <Text style={styles.p}>{event?.createdBy?.username}</Text>
+        <Text style={styles.p}>{username}</Text>
         <Text style={styles.p}>
-          {rating && (
+          {formattedRating !== null && (
             <View style={styles.ratingContainer}>
-              {rating.toFixed(2)}/5.00
+              {formattedRating}/5.00
               <Entypo name="star" size={20} color={"#fdd835"} />
             </View>
           )}

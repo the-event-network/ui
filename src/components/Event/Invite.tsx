@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import MultipleDropdown from "../MultipleDropdown";
 import RadioButton from "../RadioButton";
 import GenericButton from "../GenericButton";
@@ -17,12 +18,15 @@ interface IEventInviteProps {
   event: EventResponse;
 }
 
-const sendMethods: IOption[] = [
-  { label: "Email", value: "email" },
-  { label: "WhatsApp", value: "phone" },
-];
-
 const EventInvite = ({ event }: IEventInviteProps) => {
+  const { t } = useTranslation();
+  const sendMethods: IOption[] = useMemo(
+    () => [
+      { label: t("event.email"), value: "email" },
+      { label: t("event.whatsapp"), value: "phone" },
+    ],
+    [t],
+  );
   const [sendMethod, setSendMethod] = useState<IOption>(sendMethods[0]);
   const [invited, setInvited] = useState<string[]>([]);
 
@@ -44,7 +48,7 @@ const EventInvite = ({ event }: IEventInviteProps) => {
     try {
       const form = fromResponseToForm(event);
       await inviteUsers(invited, form, sendMethod.value);
-      toast.success("Invites sent successfully");
+      toast.success(t("event.invitesSent"));
     } catch (err) {
       handleError(err);
     }
@@ -61,7 +65,7 @@ const EventInvite = ({ event }: IEventInviteProps) => {
               onSelect={(selectedItems: string[]) => {
                 setInvited(selectedItems);
               }}
-              placeholder="Invite friends"
+              placeholder={t("event.inviteFriends")}
             />
             <RadioButton
               options={sendMethods}
@@ -73,7 +77,7 @@ const EventInvite = ({ event }: IEventInviteProps) => {
 
         {invited[0] && (
           <GenericButton
-            text={"Invite"}
+            text={t("event.invite")}
             buttonStyle={{ marginHorizontal: 50 }}
             onPress={handleInvite}
           />

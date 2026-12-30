@@ -1,6 +1,7 @@
 import { Text, Image, View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import Comments from "../components/Event/Comments";
 import EventOrganizer from "../components/Event/Organizer";
 import EventEnded from "../components/Event/Ended";
@@ -16,10 +17,10 @@ import { getOrganizerRating } from "@/services/event";
 import { T } from "@/theme";
 
 export default function EventDetailScreen() {
+  const { t } = useTranslation();
   const event = useSelector((state: RootState) => state.selectedEvent);
   const user = useSelector((state: RootState) => state.user);
 
-  // Rating is decorative: organizer content renders regardless of this fetch.
   const { data: rating } = useResource(async () => {
     if (!event._id) return undefined;
     const { rating: organizerRating } = await getOrganizerRating(event._id);
@@ -51,7 +52,7 @@ export default function EventDetailScreen() {
           <EventOrganizer event={event} rating={rating} />
 
           <View style={styles.descriptionBlock}>
-            <Text style={styles.sectionLabel}>Description</Text>
+            <Text style={styles.sectionLabel}>{t("event.description")}</Text>
             <View style={styles.accentLine} />
             <Text style={styles.description}>{event.description}</Text>
           </View>

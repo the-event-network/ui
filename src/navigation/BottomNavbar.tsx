@@ -1,6 +1,7 @@
 import { getEvent } from "@/services/event";
 import { setAuthor, setSelectedEvent } from "@/state/selectedEvent";
 import handleError from "@/utils/handleError";
+import { getCreator } from "@/utils/event/creator";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useEffect } from "react";
@@ -30,7 +31,8 @@ export default () => {
     try {
       const updatedEvent = await getEvent(route);
       dispatch(setSelectedEvent(updatedEvent));
-      dispatch(setAuthor(updatedEvent.createdBy));
+      const creator = getCreator(updatedEvent.createdBy);
+      if (creator) dispatch(setAuthor(creator));
       navigation.navigate("event-detail");
     } catch (err) {
       handleError(err);
@@ -70,7 +72,7 @@ export default () => {
       {Platform.OS !== "web" && (
         <TouchableOpacity
           style={styles.item}
-          onPress={() => navigation.navigate("AddContactScreen")}
+          onPress={() => navigation.navigate("add-contact")}
         >
           <AntDesign name="contacts" size={30} color={"#fff"} />
         </TouchableOpacity>

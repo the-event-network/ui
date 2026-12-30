@@ -1,5 +1,6 @@
 import { View, Image, Text, TouchableOpacity, StyleSheet } from "react-native";
-import fromDateToDateDescription from "../utils/fromDateToDateDescription";
+import { useTranslation } from "react-i18next";
+import { fromDateToDateDescription, formatDistance } from "@/utils/formatDate";
 import EventResponse from "@/interfaces/responses/Event";
 
 interface IMainEventProps {
@@ -8,15 +9,24 @@ interface IMainEventProps {
 }
 
 export const ImageContainer = ({ event, onPress }: IMainEventProps) => {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+
   return (
     <TouchableOpacity style={styles.container} onPress={() => onPress(event)}>
       <Image source={{ uri: event?.img }} style={styles.image} />
       <View style={styles.overlay}>
         <Text style={styles.text}>{event?.title}</Text>
         <Text style={styles.subtitle}>
-          {event?.start_date && fromDateToDateDescription(event?.start_date)}
+          {event?.start_date &&
+            fromDateToDateDescription(event.start_date, language)}
         </Text>
         <Text style={styles.subtitle}>{event?.category?.name}</Text>
+        {typeof event?.distanceKm === "number" && (
+          <Text style={styles.subtitle}>
+            {formatDistance(event.distanceKm, language)}
+          </Text>
+        )}
       </View>
     </TouchableOpacity>
   );

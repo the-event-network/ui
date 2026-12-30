@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 import GenericButton from "@/components/GenericButton";
 import { enroll, discardUser } from "@/services/event";
 import { useDispatch, useSelector } from "react-redux";
 import EventResponse from "@/interfaces/responses/Event";
 import { addUserEvent, removeUserEvent } from "@/state/user";
 import handleError from "@/utils/handleError";
-import formatDate from "@/utils/formatDate";
+import { formatDate } from "@/utils/formatDate";
+import { getCreatorId } from "@/utils/event/creator";
 import { RootState } from "@/state/store";
 
 export default () => {
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
@@ -38,7 +41,7 @@ export default () => {
     setLoading(false);
   };
 
-  const isCreator = user._id && event.createdBy?._id === user._id;
+  const isCreator = user._id && getCreatorId(event.createdBy) === user._id;
 
   return (
     <View>
@@ -50,13 +53,13 @@ export default () => {
             <View>
               {!loading ? (
                 <GenericButton
-                  text={"Join Event"}
+                  text={t("event.join")}
                   onPress={handleEnroll}
                   buttonStyle={styles.button}
                 />
               ) : (
                 <GenericButton
-                  text={"Loading..."}
+                  text={t("common.loading")}
                   buttonStyle={styles.button}
                 />
               )}
@@ -65,13 +68,13 @@ export default () => {
             <View>
               {!loading ? (
                 <GenericButton
-                  text={"Stop participating"}
+                  text={t("event.stopParticipating")}
                   buttonStyle={styles.button}
                   onPress={handleStopParticipating}
                 />
               ) : (
                 <GenericButton
-                  text={"Loading..."}
+                  text={t("common.loading")}
                   buttonStyle={styles.button}
                 />
               )}
@@ -80,8 +83,10 @@ export default () => {
         </View>
       )}
       <View>
-        <Text style={styles.logoText}>Date</Text>
-        <Text style={styles.text}>{formatDate(event.start_date)}</Text>
+        <Text style={styles.logoText}>{t("event.date")}</Text>
+        <Text style={styles.text}>
+          {formatDate(event.start_date, i18n.language)}
+        </Text>
       </View>
     </View>
   );
@@ -89,7 +94,7 @@ export default () => {
 
 const styles = StyleSheet.create({
   text: {
-    fontWeight: 300,
+    fontWeight: "300",
     fontSize: 18,
     color: "#fff",
   },

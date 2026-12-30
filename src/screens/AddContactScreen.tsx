@@ -7,59 +7,55 @@ import {
   StyleSheet,
 } from "react-native";
 import { useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import GenericInput from "../components/GenericInput";
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { Navbar } from "../components/Navbar";
-import { Feather, AntDesign } from "@expo/vector-icons";
+import { AntDesign } from "@expo/vector-icons";
 import SingleContact from "../components/SingleContact";
 import { setSelectedContact } from "../state/selectedContact";
-import { getAllUsers } from "@/services/user";
-import { RootState } from "@/state/store";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import UserResponse from "@/interfaces/responses/User";
+import { PublicProfile } from "@/interfaces/responses/User";
 import AppGradient from "@/components/AppGradient";
 import AsyncState from "@/components/AsyncState";
-import { useResource } from "@/hooks/useResource";
+import GenericButton from "@/components/GenericButton";
+import handleError from "@/utils/handleError";
+import { fetchContacts } from "@/utils/fetchContacts";
 import { T } from "@/theme";
 
 export default function AddContactScreen() {
-  const [query, setQuery] = useState("");
-  const [filteredContacts, setFilteredContacts] = useState<UserResponse[]>([]);
+  const { t } = useTranslation();
+  const [contacts, setContacts] = useState<PublicProfile[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [searched, setSearched] = useState(false);
+  const [permissionDenied, setPermissionDenied] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
-  const selectedContact = useSelector(
-    (state: RootState) => state.selectedContact,
-  );
-
-  const {
-    data: contacts = [],
-    loading,
-    error,
-    reload,
-  } = useResource(async () => {
-    const { data } = await getAllUsers();
-    return data;
-  }, []);
 
   const handleBack = () => {
     navigation.navigate("contacts");
   };
 
-  const filterContacts = () => {
-    if (query) {
-      setFilteredContacts(
-        contacts.filter((c) =>
-          c.username?.toLowerCase().includes(query.toLowerCase()),
-        ),
-      );
-    } else {
-      setFilteredContacts([]);
+  const handleFindContacts = async () => {
+    setLoading(true);
+    setError(null);
+    setPermissionDenied(false);
+    try {
+      const result = await fetchContacts();
+      setPermissionDenied(!result.granted);
+      setContacts(result.contacts);
+      setSearched(true);
+    } catch (err) {
+      setError(err);
+      handleError(err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleContactPress = (contact: UserResponse) => {
+  const handleContactPress = (contact: PublicProfile) => {
     dispatch(setSelectedContact(contact));
-    navigation.navigate("contact-info", { selectedContact });
+    navigation.navigate("contact-info");
   };
 
   return (
@@ -70,46 +66,58 @@ export default function AddContactScreen() {
           <TouchableOpacity onPress={handleBack} style={styles.backButton}>
             <AntDesign name="back" size={20} color={T.text} />
           </TouchableOpacity>
-          <Text style={styles.title}>Add Friends</Text>
+          <Text style={styles.title}>{t("contact.addFriends")}</Text>
         </View>
 
-        <View style={styles.searchRow}>
-          <GenericInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search by username..."
-            customStyle={styles.searchInput}
+        <View style={styles.findRow}>
+          <GenericButton
+            text={t("contact.findFromContacts")}
+            onPress={handleFindContacts}
+            buttonStyle={styles.findButton}
           />
-          <TouchableOpacity
-            onPress={filterContacts}
-            style={styles.searchButton}
-          >
-            <Feather name="arrow-right" size={18} color={T.bg} />
-          </TouchableOpacity>
         </View>
 
-        <AsyncState loading={loading} error={error} onRetry={reload}>
-          {filteredContacts.length > 0 ? (
+        <AsyncState
+          loading={loading}
+          error={error}
+          onRetry={handleFindContacts}
+        >
+          {permissionDenied ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>
+                {t("contact.permissionDenied")}
+              </Text>
+            </View>
+          ) : contacts.length > 0 ? (
             <ScrollView
               style={styles.list}
               showsVerticalScrollIndicator={false}
             >
-              {filteredContacts.map((contact, i) => (
+              {contacts.map((contact) => (
                 <TouchableOpacity
-                  key={i}
+                  key={contact._id}
                   style={styles.contactRow}
                   onPress={() => handleContactPress(contact)}
                 >
-                  <SingleContact {...contact} />
+                  <SingleContact
+                    username={contact.username}
+                    country={contact.country}
+                  />
                 </TouchableOpacity>
               ))}
             </ScrollView>
+          ) : searched ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>
+                {t("contact.noContactMatches")}
+              </Text>
+            </View>
           ) : (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>Find someone</Text>
-              <Text style={styles.emptyText}>
-                Search by username and tap the arrow to see results
+              <Text style={styles.emptyTitle}>
+                {t("contact.findEmptyTitle")}
               </Text>
+              <Text style={styles.emptyText}>{t("contact.findEmptyText")}</Text>
             </View>
           )}
         </AsyncState>
@@ -148,23 +156,12 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: -0.5,
   },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+  findRow: {
     marginBottom: 20,
+    alignItems: "flex-start",
   },
-  searchInput: {
-    flex: 1,
-    width: undefined,
-  },
-  searchButton: {
-    backgroundColor: T.accent,
-    borderRadius: T.radius.md,
-    padding: 14,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
+  findButton: {
+    paddingHorizontal: 20,
   },
   list: {
     flex: 1,
@@ -180,6 +177,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
     paddingHorizontal: 24,
+    paddingVertical: 32,
   },
   emptyTitle: {
     color: T.text,

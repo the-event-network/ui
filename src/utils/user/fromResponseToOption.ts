@@ -1,7 +1,7 @@
 import IOption from "@/interfaces/Option";
-import UserResponse from "@/interfaces/responses/User";
+import { PublicProfile } from "@/interfaces/responses/User";
 
-export default (user: UserResponse) => {
+export default (user: PublicProfile) => {
   return {
     key: user._id,
     label: user.username,

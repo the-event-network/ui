@@ -1,37 +1,47 @@
 import * as Contacts from "expo-contacts";
-import { getAllUsers } from "@/services/user";
+import { matchContacts } from "@/services/user";
+import { PublicProfile } from "@/interfaces/responses/User";
 
-const getContactNumbers = (data: Contacts.Contact[]) => {
-  const phoneNumbers = [];
-  for (let i = 0; i < data.length; i++) {
-    const contact = data[i];
-    if (contact.phoneNumbers) {
-      const phoneNumber = contact.phoneNumbers[0]?.number;
-      if (phoneNumber) phoneNumbers.push(phoneNumber);
+export interface ContactMatchesResult {
+  granted: boolean;
+  contacts: PublicProfile[];
+}
+
+const MAX_PER_LIST = 500;
+
+function collectValues(
+  data: Contacts.Contact[],
+  selector: (contact: Contacts.Contact) => (string | undefined)[],
+): string[] {
+  const values = new Set<string>();
+  for (const contact of data) {
+    for (const value of selector(contact)) {
+      if (value && value.trim()) values.add(value.trim());
+      if (values.size >= MAX_PER_LIST) return [...values];
     }
   }
-  return phoneNumbers;
-};
+  return [...values];
+}
 
-const filterContacts = async (phoneNumbers: string[]) => {
-  const { data: users } = await getAllUsers();
-  const filteredPhoneNumbers = [];
-
-  for (const user of users) {
-    if (user.phone) {
-      if (phoneNumbers.includes(user.phone)) filteredPhoneNumbers.push(user);
-    }
-  }
-  return filteredPhoneNumbers;
-};
-
-export const fetchContacts = async () => {
+export async function fetchContacts(): Promise<ContactMatchesResult> {
   const { status } = await Contacts.requestPermissionsAsync();
-  if (status !== "granted") return [];
+  if (status !== "granted") return { granted: false, contacts: [] };
+
   const { data } = await Contacts.getContactsAsync({
-    fields: [Contacts.Fields.PhoneNumbers],
+    fields: [Contacts.Fields.PhoneNumbers, Contacts.Fields.Emails],
   });
-  const phoneNumbers = getContactNumbers(data);
-  const filteredContacts = await filterContacts(phoneNumbers);
-  return filteredContacts;
-};
+
+  const emails = collectValues(data, (contact) =>
+    (contact.emails ?? []).map((email) => email.email),
+  );
+  const phones = collectValues(data, (contact) =>
+    (contact.phoneNumbers ?? []).map((phone) => phone.number),
+  );
+
+  if (emails.length === 0 && phones.length === 0) {
+    return { granted: true, contacts: [] };
+  }
+
+  const { data: matches } = await matchContacts({ emails, phones });
+  return { granted: true, contacts: matches };
+}

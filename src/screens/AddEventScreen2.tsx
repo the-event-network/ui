@@ -3,13 +3,16 @@ import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { getCategories } from "@/services/category";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import fromResponsesToOptions from "@/utils/category/fromResponsesToOptions";
 import handleError from "@/utils/handleError";
 import { createEvent } from "@/services/event";
+import { setRefetch } from "@/state/common";
 import { Formik } from "formik";
 import EventForm from "@/interfaces/forms/Event";
 import { uploadImage } from "@/services/file";
-import AddEventSchema2 from "@/utils/schema/AddEventSchema2";
+import createAddEventSchema2 from "@/utils/schema/AddEventSchema2";
 import BackArrow from "@/components/BackArrow";
 import TextField from "@/components/TextField";
 import SelectField from "@/components/SelectField";
@@ -31,16 +34,19 @@ interface IAddEventScreen2Props {
 export default function AddEventScreen2({
   route = { params: eventInitialValues },
 }: IAddEventScreen2Props) {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
 
   const submitEvent = async (values: EventForm) => {
     try {
-      if (values.img) {
-        const url = await uploadImage(values.img);
-        values.img = url;
+      const payload: EventForm = { ...values };
+      if (payload.img) {
+        payload.img = await uploadImage(payload.img);
       }
-      await createEvent(values);
-      toast.success("Event added successfully");
+      await createEvent(payload);
+      toast.success(t("events.created"));
+      dispatch(setRefetch());
       navigation.navigate("home");
     } catch (err) {
       handleError(err);
@@ -69,7 +75,7 @@ export default function AddEventScreen2({
         <Navbar />
         <Formik
           initialValues={route.params}
-          validationSchema={AddEventSchema2}
+          validationSchema={createAddEventSchema2()}
           onSubmit={submitEvent}
         >
           {({ handleSubmit }) => (
@@ -79,27 +85,36 @@ export default function AddEventScreen2({
             >
               <View style={styles.header}>
                 <BackArrow onPress={handleBack} />
-                <Text style={styles.step}>Step 2 of 2</Text>
-                <Text style={styles.title}>Event Details</Text>
+                <Text style={styles.step}>{t("events.step2")}</Text>
+                <Text style={styles.title}>{t("events.eventDetails")}</Text>
                 <View style={styles.accentLine} />
               </View>
 
               <View style={styles.form}>
                 <View style={styles.row}>
                   <View style={styles.halfField}>
-                    <TextField placeholder="Min Age" field="min_age" />
+                    <TextField
+                      placeholder={t("events.minAge")}
+                      field="min_age"
+                    />
                   </View>
                   <View style={styles.halfField}>
-                    <TextField placeholder="Max Age" field="max_age" />
+                    <TextField
+                      placeholder={t("events.maxAge")}
+                      field="max_age"
+                    />
                   </View>
                 </View>
                 <View style={styles.row}>
                   <View style={styles.halfField}>
-                    <TextField placeholder="Min to Pay" field="min_to_pay" />
+                    <TextField
+                      placeholder={t("events.minToPay")}
+                      field="min_to_pay"
+                    />
                   </View>
                   <View style={styles.halfField}>
                     <TextField
-                      placeholder="Total to Pay"
+                      placeholder={t("events.totalToPay")}
                       field="total_to_pay"
                     />
                   </View>
@@ -107,13 +122,16 @@ export default function AddEventScreen2({
                 <AsyncState loading={loading} error={error} onRetry={reload}>
                   <SelectField data={categories} field="category" />
                 </AsyncState>
-                <TextField placeholder="Link to Pay" field="link_to_pay" />
+                <TextField
+                  placeholder={t("events.linkToPay")}
+                  field="link_to_pay"
+                />
               </View>
 
               <View style={styles.actions}>
                 <GenericButton
                   onPress={handleSubmit}
-                  text="Publish Event"
+                  text={t("events.publish")}
                   buttonStyle={styles.primaryButton}
                 />
               </View>

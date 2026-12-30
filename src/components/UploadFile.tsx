@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { launchImageLibraryAsync, ImagePickerAsset } from "expo-image-picker";
+import { useTranslation } from "react-i18next";
 import GenericButton from "./GenericButton";
 
 interface IImagePickerProps {
@@ -8,6 +9,7 @@ interface IImagePickerProps {
 }
 
 const UploadImage = ({ onChange }: IImagePickerProps) => {
+  const { t } = useTranslation();
   const [image, setImage] = useState<ImagePickerAsset>();
 
   const pickImage = async () => {
@@ -27,7 +29,7 @@ const UploadImage = ({ onChange }: IImagePickerProps) => {
 
   return (
     <View style={styles.container}>
-      <GenericButton onPress={pickImage} text="Upload image" />
+      <GenericButton onPress={pickImage} text={t("common.uploadImage")} />
       {image && (
         <Image
           source={{ uri: image.uri }}
