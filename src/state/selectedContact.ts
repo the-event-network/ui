@@ -1,18 +1,13 @@
-import UserResponse from "@/interfaces/responses/User";
+import { PublicProfile } from "@/interfaces/responses/User";
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState: UserResponse = {
+const initialState: PublicProfile = {
   _id: "",
-  address: "",
-  birthdate: "",
-  email: "",
   first_name: "",
   last_name: "",
-  phone: "",
   profile_img: "",
   username: "",
-  events: [],
-  preferences: [],
+  country: null,
 };
 
 const selectedContactSlice = createSlice({

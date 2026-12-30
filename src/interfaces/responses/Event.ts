@@ -1,6 +1,6 @@
 import CategoryResponse from "./Category";
 import CommentResponse from "./Comment";
-import UserResponse from "./User";
+import { PublicProfile } from "./User";
 
 export default interface EventResponse {
   _id: string;
@@ -17,7 +17,12 @@ export default interface EventResponse {
   img: string;
   category: CategoryResponse;
   comments: CommentResponse[];
-  createdBy: UserResponse;
-  ended: boolean;
+  createdBy: PublicProfile | string;
+  ended?: boolean;
   private: boolean;
+  country?: string | null;
+  city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  distanceKm?: number;
 }

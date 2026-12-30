@@ -8,4 +8,6 @@ export default interface UserForm {
   last_name: string;
   phone: string;
   profile_img: string;
+  country?: string | null;
+  language?: string | null;
 }

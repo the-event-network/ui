@@ -13,16 +13,10 @@ const initialState: EventResponse = {
   comments: [],
   createdBy: {
     _id: "",
-    email: "",
     username: "",
-    address: "",
-    birthdate: "",
     first_name: "",
     last_name: "",
-    phone: "",
     profile_img: "",
-    events: [],
-    preferences: [],
   },
   ended: false,
   private: false,
@@ -32,29 +26,17 @@ const selectedEventSlice = createSlice({
   name: "selectedEvent",
   initialState,
   reducers: {
-    setSelectedEvent: (_, action) => {
-      return action.payload;
-    },
+    setSelectedEvent: (_, action) => action.payload,
     updateSelectedEvent: (
       state,
       action: { payload: Partial<EventResponse> },
-    ) => {
-      const newState = { ...state, ...action.payload };
-      return newState;
-    },
-    setAuthor: (state, action) => {
-      let newState = { ...state };
-      newState.createdBy = action.payload;
-      return newState;
-    },
-    clearSelectedEvent: () => {
-      return initialState;
-    },
-    setComments: (state, action) => {
-      let newState = { ...state };
-      newState.comments = newState.comments.concat([action.payload]);
-      return newState;
-    },
+    ) => ({ ...state, ...action.payload }),
+    setAuthor: (state, action) => ({ ...state, createdBy: action.payload }),
+    clearSelectedEvent: () => initialState,
+    setComments: (state, action) => ({
+      ...state,
+      comments: state.comments.concat([action.payload]),
+    }),
   },
 });
 

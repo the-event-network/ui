@@ -8,6 +8,7 @@ import {
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FloatingButton } from "../components/FloatingButton";
 import GenericInput from "../components/GenericInput";
 import { AntDesign } from "@expo/vector-icons";
@@ -17,7 +18,7 @@ import SingleContact from "../components/SingleContact";
 import { getUserFriends } from "@/services/user";
 import { setContacts } from "../state/contacts";
 import { RootState } from "@/state/store";
-import UserResponse from "@/interfaces/responses/User";
+import { PublicProfile } from "@/interfaces/responses/User";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import GenericButton from "@/components/GenericButton";
 import AppGradient from "@/components/AppGradient";
@@ -26,8 +27,9 @@ import { useResource } from "@/hooks/useResource";
 import { T } from "@/theme";
 
 export default function ContactsScreen() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [filteredContacts, setFilteredContacts] = useState<UserResponse[]>([]);
+  const [filteredContacts, setFilteredContacts] = useState<PublicProfile[]>([]);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.user);
@@ -51,7 +53,7 @@ export default function ContactsScreen() {
     setFilteredContacts(filtered);
   };
 
-  const handleContactPress = (contact: UserResponse) => {
+  const handleContactPress = (contact: PublicProfile) => {
     dispatch(setSelectedContact(contact));
     navigation.navigate("contact-info");
   };
@@ -64,7 +66,7 @@ export default function ContactsScreen() {
           <View style={styles.content}>
             <View style={styles.headerRow}>
               <View style={styles.titleBlock}>
-                <Text style={styles.title}>Friends</Text>
+                <Text style={styles.title}>{t("contact.friends")}</Text>
                 <Text style={styles.count}>{filteredContacts.length}</Text>
               </View>
               <TouchableOpacity onPress={reload} style={styles.refreshButton}>
@@ -76,7 +78,7 @@ export default function ContactsScreen() {
               <GenericInput
                 value={query}
                 onChangeText={handleQueryChange}
-                placeholder="Search friends..."
+                placeholder={t("contact.searchFriends")}
                 customStyle={styles.searchInput}
               />
             </View>
@@ -85,17 +87,20 @@ export default function ContactsScreen() {
               style={styles.list}
               showsVerticalScrollIndicator={false}
             >
-              {filteredContacts?.map((contact, i) => (
+              {filteredContacts?.map((contact) => (
                 <TouchableOpacity
-                  key={i}
+                  key={contact._id}
                   style={styles.contactRow}
                   onPress={() => handleContactPress(contact)}
                 >
-                  <SingleContact {...contact} />
+                  <SingleContact
+                    username={contact.username}
+                    country={contact.country}
+                  />
                 </TouchableOpacity>
               ))}
               {filteredContacts.length === 0 && (
-                <Text style={styles.emptyText}>No friends found</Text>
+                <Text style={styles.emptyText}>{t("contact.noFriends")}</Text>
               )}
             </ScrollView>
             <FloatingButton />
@@ -103,12 +108,10 @@ export default function ContactsScreen() {
         </AsyncState>
       ) : (
         <View style={styles.guestState}>
-          <Text style={styles.guestTitle}>Sign in to see your friends</Text>
-          <Text style={styles.guestSub}>
-            Connect with people in your network
-          </Text>
+          <Text style={styles.guestTitle}>{t("contact.guestTitle")}</Text>
+          <Text style={styles.guestSub}>{t("contact.guestSubtitle")}</Text>
           <GenericButton
-            text="Sign In"
+            text={t("auth.signIn")}
             onPress={() => navigation.navigate("login")}
             buttonStyle={styles.guestButton}
           />

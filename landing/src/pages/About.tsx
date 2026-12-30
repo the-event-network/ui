@@ -1,37 +1,46 @@
-import { Link } from 'react-router-dom'
-import { FiCalendar, FiUsers, FiShare2, FiDollarSign } from 'react-icons/fi'
-import { FaAndroid } from 'react-icons/fa'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import { Link } from "react-router-dom";
+import { FiCalendar, FiUsers, FiShare2, FiDollarSign } from "react-icons/fi";
+import { FaAndroid } from "react-icons/fa";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import { useLanguage } from "../i18n/LanguageContext";
+import type { TranslationKey } from "../i18n/translations";
 
-const features = [
+const features: {
+  icon: JSX.Element;
+  cls: string;
+  title: TranslationKey;
+  desc: TranslationKey;
+}[] = [
   {
     icon: <FiCalendar />,
-    cls: 'feature-icon-purple',
-    title: 'Create & Manage Events',
-    desc: 'Set up events with all the details — date, time, location, and description. Edit or update your events at any time, keeping guests always informed about the latest plans.',
+    cls: "feature-icon-purple",
+    title: "about.feature1Title",
+    desc: "about.feature1Desc",
   },
   {
     icon: <FiUsers />,
-    cls: 'feature-icon-pink',
-    title: 'Invite Your Contacts',
-    desc: 'Send personalized invitations to your contacts directly through the app. Track RSVPs in real time so you always know how many people are coming.',
+    cls: "feature-icon-pink",
+    title: "about.feature2Title",
+    desc: "about.feature2Desc",
   },
   {
     icon: <FiShare2 />,
-    cls: 'feature-icon-rose',
-    title: 'Share Your Events',
-    desc: 'Spread the word effortlessly — share event details on social media, messaging apps, or anywhere else with a single tap. Everyone stays informed and can confirm their attendance comfortably.',
+    cls: "feature-icon-rose",
+    title: "about.feature3Title",
+    desc: "about.feature3Desc",
   },
   {
     icon: <FiDollarSign />,
-    cls: 'feature-icon-purple',
-    title: 'Collaborative Funding',
-    desc: 'Create shared funds for your event and let participants contribute. Perfect for group gifts, venue rentals, or any shared expense — all managed transparently within the app.',
+    cls: "feature-icon-purple",
+    title: "about.feature4Title",
+    desc: "about.feature4Desc",
   },
-]
+];
 
 export default function About() {
+  const { t } = useLanguage();
+
   return (
     <div className="page-layout">
       <div className="bg-grid" />
@@ -42,23 +51,19 @@ export default function About() {
       <main>
         <div className="container">
           <div className="page-hero">
-            <p className="section-label">About</p>
-            <h1 className="page-hero-title">A smarter way to plan events</h1>
-            <p className="page-hero-desc">
-              The Event Network was built to eliminate the chaos of event planning —
-              no more scattered messages, missed updates, or disorganized costs.
-              Everything you need, in one place.
-            </p>
+            <p className="section-label">{t("about.label")}</p>
+            <h1 className="page-hero-title">{t("about.title")}</h1>
+            <p className="page-hero-desc">{t("about.desc")}</p>
           </div>
 
           <section className="section" style={{ paddingTop: 0 }}>
             <div className="feature-rows">
-              {features.map(f => (
+              {features.map((f) => (
                 <div className="feature-row" key={f.title}>
                   <div className={`feature-row-icon ${f.cls}`}>{f.icon}</div>
                   <div>
-                    <h2 className="feature-row-title">{f.title}</h2>
-                    <p className="feature-row-desc">{f.desc}</p>
+                    <h2 className="feature-row-title">{t(f.title)}</h2>
+                    <p className="feature-row-desc">{t(f.desc)}</p>
                   </div>
                 </div>
               ))}
@@ -67,15 +72,18 @@ export default function About() {
 
           <section className="section">
             <div className="cta-banner">
-              <h2 className="cta-banner-title">Try it for yourself</h2>
-              <p className="cta-banner-desc">
-                Available on Android. Download the app and start planning today.
-              </p>
+              <h2 className="cta-banner-title">{t("about.ctaTitle")}</h2>
+              <p className="cta-banner-desc">{t("about.ctaDesc")}</p>
               <div className="cta-banner-actions">
-                <a href="/apk/the-event-network.apk" className="btn btn-primary">
-                  <FaAndroid /> Download for Android
+                <a
+                  href="/apk/the-event-network.apk"
+                  className="btn btn-primary"
+                >
+                  <FaAndroid /> {t("about.downloadAndroid")}
                 </a>
-                <Link to="/" className="btn btn-outline">Back to Home</Link>
+                <Link to="/" className="btn btn-outline">
+                  {t("about.backHome")}
+                </Link>
               </div>
             </div>
           </section>
@@ -84,5 +92,5 @@ export default function About() {
 
       <Footer />
     </div>
-  )
+  );
 }

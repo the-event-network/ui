@@ -5,9 +5,9 @@ import axios, {
 } from "axios";
 import { Platform } from "react-native";
 import * as Device from "expo-device";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "@env";
 import { expireSession } from "@/utils/session";
+import tokenStorage from "@/utils/tokenStorage";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -112,7 +112,7 @@ async function probeSession(): Promise<boolean> {
   } catch (error) {
     const probeError = error as AxiosError;
     const status = probeError.response?.status;
-    if (status === 401 || (typeof status === "number" && status >= 500)) {
+    if (status === 401) {
       await expireSession();
       return true;
     }
@@ -155,7 +155,7 @@ const client = axios.create({
 });
 
 client.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem("token");
+  const token = await tokenStorage.get();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

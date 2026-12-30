@@ -9,13 +9,23 @@ import {
   type LinkingOptions,
 } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import store, { RootState } from "@/state/store";
-import { setUser, setUserEvents, setCreatedEvents } from "@/state/user";
+import {
+  setUser,
+  setUserEvents,
+  setCreatedEvents,
+  setRecommendedEvents,
+} from "@/state/user";
 import { getUser } from "@/services/user";
-import { getUserEvents, getCreatedEvents } from "@/services/event";
+import {
+  getUserEvents,
+  getCreatedEvents,
+  getRecommendedEvents,
+} from "@/services/event";
 import { isTokenExpired } from "@/utils/token";
 import { expireSession } from "@/utils/session";
+import tokenStorage from "@/utils/tokenStorage";
+import { applyUserLanguage } from "@/i18n";
 import handleError from "@/utils/handleError";
 import ScreenStack from "./ScreenStack";
 
@@ -80,7 +90,7 @@ export default function AppNavigator() {
     let active = true;
 
     async function bootstrap() {
-      const token = await AsyncStorage.getItem("token");
+      const token = await tokenStorage.get();
       if (!token) return;
 
       if (isTokenExpired(token)) {
@@ -92,6 +102,7 @@ export default function AppNavigator() {
       try {
         const user = await getUser();
         if (!active) return;
+        await applyUserLanguage(user.language);
         dispatch(setUser(user));
 
         const { data: userEvents } = await getUserEvents();
@@ -101,6 +112,12 @@ export default function AppNavigator() {
         const { data: createdEvents } = await getCreatedEvents();
         if (!active) return;
         dispatch(setCreatedEvents(createdEvents));
+
+        if (user.preferences?.[0]) {
+          const { data: recommended } = await getRecommendedEvents();
+          if (!active) return;
+          dispatch(setRecommendedEvents(recommended));
+        }
       } catch (err) {
         if (!active) return;
 

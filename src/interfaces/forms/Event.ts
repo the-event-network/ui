@@ -2,6 +2,9 @@ export default interface EventForm {
   title: string;
   description: string;
   location: string;
+  country: string;
+  latitude?: string;
+  longitude?: string;
   start_date: string;
   end_date: string;
   category: string;
@@ -12,4 +15,12 @@ export default interface EventForm {
   link_to_pay: string;
   img: string;
   private: boolean;
+}
+
+export interface EventPayload extends Omit<
+  EventForm,
+  "latitude" | "longitude"
+> {
+  latitude?: number;
+  longitude?: number;
 }

@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useTranslation } from "react-i18next";
 import AddEventScreen1 from "@/screens/AddEventScreen1";
 import AddEventScreen2 from "@/screens/AddEventScreen2";
 import ContactInfoScreen from "@/screens/ContactInfoScreen";
@@ -18,25 +19,44 @@ import SideNavbar from "./SideNavbar";
 
 const DESKTOP_BREAKPOINT = 768;
 
-const APP_NAME = "The Event Network";
-
 const screens = [
-  { name: "home", component: HomeScreen, title: "Home" },
-  { name: "preferences", component: PreferencesScreen, title: "Preferences" },
-  { name: "edit-event", component: EditEventScreen, title: "Edit Event" },
-  { name: "profile", component: ProfileScreen, title: "Profile" },
-  { name: "add-event", component: AddEventScreen1, title: "Create Event" },
-  { name: "add-event-2", component: AddEventScreen2, title: "Create Event" },
-  { name: "search", component: SearchScreen, title: "Search" },
-  { name: "event-detail", component: EventDetailScreen, title: "Event" },
-  { name: "contact-info", component: ContactInfoScreen, title: "Contact" },
-  { name: "add-contact", component: AddContactScreen, title: "Add Contact" },
-  { name: "login", component: LoginScreen, title: "Login" },
-  { name: "register", component: RegisterScreen, title: "Register" },
-  { name: "contacts", component: ContactsScreen, title: "Contacts" },
+  { name: "home", component: HomeScreen, titleKey: "nav.home" },
+  {
+    name: "preferences",
+    component: PreferencesScreen,
+    titleKey: "nav.preferences",
+  },
+  { name: "edit-event", component: EditEventScreen, titleKey: "nav.editEvent" },
+  { name: "profile", component: ProfileScreen, titleKey: "nav.profile" },
+  {
+    name: "add-event",
+    component: AddEventScreen1,
+    titleKey: "nav.createEvent",
+  },
+  {
+    name: "add-event-2",
+    component: AddEventScreen2,
+    titleKey: "nav.createEvent",
+  },
+  { name: "search", component: SearchScreen, titleKey: "nav.search" },
+  { name: "event-detail", component: EventDetailScreen, titleKey: "nav.event" },
+  {
+    name: "contact-info",
+    component: ContactInfoScreen,
+    titleKey: "nav.contact",
+  },
+  {
+    name: "add-contact",
+    component: AddContactScreen,
+    titleKey: "nav.addContact",
+  },
+  { name: "login", component: LoginScreen, titleKey: "nav.login" },
+  { name: "register", component: RegisterScreen, titleKey: "nav.register" },
+  { name: "contacts", component: ContactsScreen, titleKey: "nav.contacts" },
 ];
 
 const ScreenStack = () => {
+  const { t } = useTranslation();
   const { Navigator, Screen } = createNativeStackNavigator();
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
@@ -62,7 +82,9 @@ const ScreenStack = () => {
               key={screen.name}
               name={screen.name}
               component={screen.component}
-              options={{ title: `${screen.title} - ${APP_NAME}` }}
+              options={{
+                title: `${t(screen.titleKey)} - ${t("common.appName")}`,
+              }}
             />
           ))}
         </Navigator>

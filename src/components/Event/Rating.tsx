@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import StarRating from "react-native-star-rating-widget";
 import { rateEvent, getRating } from "@/services/event";
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 import EventResponse from "@/interfaces/responses/Event";
 import handleError from "@/utils/handleError";
-import { toast } from "react-toastify";
+import { notifySuccess } from "@/utils/notify";
 import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
 
@@ -13,6 +14,7 @@ interface IRatingProps {
 }
 
 export default ({ event }: IRatingProps) => {
+  const { t } = useTranslation();
   const [rating, setRating] = useState<number>(0);
 
   const { data, loading, error, reload } = useResource(async () => {
@@ -29,7 +31,7 @@ export default ({ event }: IRatingProps) => {
     try {
       await rateEvent(newRating, event._id);
       setRating(newRating);
-      toast.success("Event rated successfully");
+      notifySuccess(t("event.rated"));
     } catch (err) {
       handleError(err);
     }
@@ -38,7 +40,7 @@ export default ({ event }: IRatingProps) => {
   return (
     <AsyncState loading={loading} error={error} onRetry={reload}>
       <View style={styles.input}>
-        <Text style={styles.text}>Your rating:</Text>
+        <Text style={styles.text}>{t("event.yourRating")}</Text>
         <StarRating rating={rating} onChange={handleRating} />
       </View>
     </AsyncState>

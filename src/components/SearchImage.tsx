@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import fromDateToDateDescription from "../utils/fromDateToDateDescription";
+import { useTranslation } from "react-i18next";
+import { fromDateToDateDescription, formatDistance } from "@/utils/formatDate";
 import EventResponse from "@/interfaces/responses/Event";
 
 interface ISearchImageProps {
@@ -8,6 +9,9 @@ interface ISearchImageProps {
 }
 
 export default ({ event, onPress }: ISearchImageProps) => {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.button} onPress={() => onPress(event)}>
@@ -15,7 +19,11 @@ export default ({ event, onPress }: ISearchImageProps) => {
         <View style={styles.textContainer}>
           <Text style={styles.bannerText}>{event?.title}</Text>
           <Text style={styles.bannerTextDate}>
-            {event?.start_date && fromDateToDateDescription(event?.start_date)}
+            {event?.start_date &&
+              fromDateToDateDescription(event.start_date, language)}
+            {typeof event?.distanceKm === "number"
+              ? `  ·  ${formatDistance(event.distanceKm, language)}`
+              : ""}
           </Text>
         </View>
       </TouchableOpacity>

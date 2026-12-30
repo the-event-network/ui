@@ -1,20 +1,25 @@
 import * as Yup from "yup";
+import i18n from "@/i18n";
 
-export default Yup.object().shape({
-  min_age: Yup.number()
-    .typeError("Min age must a valid number")
-    .min(0, "Min age must be greater than 0"),
-  max_age: Yup.number()
-    .typeError("Max age must a valid number")
-    .min(Yup.ref("min_age"), "Max age must be greater than min age")
-    .max(150, "Max age must a valid number"),
-  min_to_pay: Yup.number()
-    .typeError("Min to pay must a valid number")
-    .min(0, "Min to pay must be greater than 0"),
-  total_to_pay: Yup.number()
-    .typeError("Total to pay must a valid number")
-    .min(Yup.ref("min_to_pay"), "Total to pay must be greater than min to pay"),
-  category: Yup.string().required("Category is required"),
-  link_to_pay: Yup.string().url("Link to pay must be a valid url"),
-  private: Yup.boolean(),
-});
+const t = (key: string) => String(i18n.t(key));
+
+export default function createAddEventSchema2() {
+  return Yup.object().shape({
+    min_age: Yup.number()
+      .typeError(t("validation.minAgeNumber"))
+      .min(0, t("validation.minAgeMin")),
+    max_age: Yup.number()
+      .typeError(t("validation.maxAgeNumber"))
+      .min(Yup.ref("min_age"), t("validation.maxAgeMin"))
+      .max(150, t("validation.maxAgeMax")),
+    min_to_pay: Yup.number()
+      .typeError(t("validation.minToPayNumber"))
+      .min(0, t("validation.minToPayMin")),
+    total_to_pay: Yup.number()
+      .typeError(t("validation.totalToPayNumber"))
+      .min(Yup.ref("min_to_pay"), t("validation.totalToPayMin")),
+    category: Yup.string().required(t("validation.categoryRequired")),
+    link_to_pay: Yup.string().url(t("validation.linkToPayUrl")),
+    private: Yup.boolean(),
+  });
+}

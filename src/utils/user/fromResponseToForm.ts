@@ -1,7 +1,7 @@
 import UserForm from "@/interfaces/forms/User";
-import UserResponse from "@/interfaces/responses/User";
+import { OwnProfile } from "@/interfaces/responses/User";
 
-export default (user: UserResponse): UserForm => {
+export default (user: OwnProfile): UserForm => {
   const {
     email,
     username,
@@ -11,6 +11,8 @@ export default (user: UserResponse): UserForm => {
     birthdate,
     phone,
     profile_img,
+    country,
+    language,
   } = user;
   return {
     email,
@@ -22,5 +24,7 @@ export default (user: UserResponse): UserForm => {
     birthdate,
     phone,
     profile_img,
+    country: country ?? "",
+    language: language ?? "",
   };
 };

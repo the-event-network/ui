@@ -1,26 +1,28 @@
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 import Rating from "./Rating";
 import EventResponse from "@/interfaces/responses/Event";
-import UserResponse from "@/interfaces/responses/User";
-import fromDateToDateDescription from "@/utils/fromDateToDateDescription";
+import { OwnProfile } from "@/interfaces/responses/User";
+import { formatDate } from "@/utils/formatDate";
+import { getCreatorId } from "@/utils/event/creator";
 
 interface IEventEndedProps {
   event: EventResponse;
-  user: UserResponse;
+  user: OwnProfile & { events?: EventResponse[] };
 }
 
 export default ({ event, user }: IEventEndedProps) => {
-  const formattingDate = fromDateToDateDescription(event?.end_date);
-  const time = event?.end_date.split("T")[1].slice(0, 5);
+  const { t, i18n } = useTranslation();
+  const formattedDate = formatDate(event?.end_date, i18n.language);
 
   return (
     <View>
       <Text style={styles.subtitle}>
-        The event ended on {formattingDate} at {time}.
+        {t("event.endedOn", { date: formattedDate })}
       </Text>
 
-      {user.events?.some((item) => item._id == event._id) &&
-        event.createdBy?._id !== user._id &&
+      {user.events?.some((item) => item._id === event._id) &&
+        getCreatorId(event.createdBy) !== user._id &&
         event.ended && <Rating event={event} />}
     </View>
   );

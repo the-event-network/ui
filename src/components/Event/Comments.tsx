@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import { addComment } from "@/services/comment";
 import { setComments } from "@/state/selectedEvent";
 import { Feather } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import EventResponse from "@/interfaces/responses/Event";
 import handleError from "@/utils/handleError";
 
@@ -13,6 +14,7 @@ interface ICommentsProps {
 }
 
 export default ({ event }: ICommentsProps) => {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [comment, setComment] = useState("");
 
@@ -30,7 +32,7 @@ export default ({ event }: ICommentsProps) => {
 
   return (
     <View>
-      <Text style={styles.logoText}>Comments</Text>
+      <Text style={styles.logoText}>{t("event.comments")}</Text>
       <View style={styles.container}>
         {event.comments[0] ? (
           event.comments.map((item, index) => {
@@ -43,7 +45,7 @@ export default ({ event }: ICommentsProps) => {
               );
           })
         ) : (
-          <Text style={styles.noComments}>No comments...</Text>
+          <Text style={styles.noComments}>{t("event.noComments")}</Text>
         )}
       </View>
       <View
@@ -76,7 +78,7 @@ export default ({ event }: ICommentsProps) => {
       </View>
       <View style={styles.inputContainer}>
         <GenericInput
-          placeholder="Add comment"
+          placeholder={t("event.addComment")}
           value={comment}
           onChangeText={setComment}
           customStyle={styles.input}

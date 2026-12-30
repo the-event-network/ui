@@ -1,7 +1,7 @@
-import UserResponse from "@/interfaces/responses/User";
+import { PublicProfile } from "@/interfaces/responses/User";
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState: UserResponse[] = [];
+const initialState: PublicProfile[] = [];
 
 const contactsSlice = createSlice({
   name: "contacts",

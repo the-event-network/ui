@@ -20,9 +20,11 @@ import { RootState } from "@/state/store";
 import AppGradient from "@/components/AppGradient";
 import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
+import { useTranslation } from "react-i18next";
 import { T } from "@/theme";
 
 export default function PreferencesScreen() {
+  const { t } = useTranslation();
   const user = useSelector((state: RootState) => state.user);
   const [selected, setSelected] = useState<string[]>(
     user.preferences?.map((p) => p._id) ?? [],
@@ -62,12 +64,10 @@ export default function PreferencesScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>Personalize</Text>
-          <Text style={styles.title}>Preferences</Text>
+          <Text style={styles.eyebrow}>{t("preferences.eyebrow")}</Text>
+          <Text style={styles.title}>{t("preferences.title")}</Text>
           <View style={styles.accentLine} />
-          <Text style={styles.subtitle}>
-            We'll surface events that match your interests
-          </Text>
+          <Text style={styles.subtitle}>{t("preferences.subtitle")}</Text>
         </View>
 
         <View style={styles.controlsBlock}>
@@ -83,7 +83,9 @@ export default function PreferencesScreen() {
               onPress={handleSubmit}
               style={styles.primaryButton}
             >
-              <Text style={styles.primaryButtonText}>Save Preferences</Text>
+              <Text style={styles.primaryButtonText}>
+                {t("preferences.save")}
+              </Text>
             </TouchableOpacity>
           </AsyncState>
         </View>

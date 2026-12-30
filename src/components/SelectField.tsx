@@ -4,6 +4,7 @@ import { useFormikContext } from "formik";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
+import { useDropdownLocale } from "@/hooks/useDropdownLocale";
 import ErrorMsg from "./ErrorMsg";
 
 interface ISelectFieldProps {
@@ -13,6 +14,7 @@ interface ISelectFieldProps {
 
 const SelectField = ({ data, field }: ISelectFieldProps) => {
   const { setFieldValue } = useFormikContext<EventForm>();
+  const { language, translation } = useDropdownLocale();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<string>(data[0]?.value ?? "");
   const initialized = useRef(false);
@@ -38,6 +40,8 @@ const SelectField = ({ data, field }: ISelectFieldProps) => {
         setOpen={setOpen}
         setValue={setValue}
         onChangeValue={(val) => val && setFieldValue(field, val)}
+        language={language}
+        translation={translation}
         style={styles.picker}
         dropDownContainerStyle={styles.dropdown}
         textStyle={styles.text}

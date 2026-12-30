@@ -2,25 +2,38 @@ import { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
-import { getUserEvents, getCreatedEvents } from "@/services/event";
-import { setCreatedEvents, setUser, setUserEvents } from "../state/user";
+import {
+  getUserEvents,
+  getCreatedEvents,
+  getRecommendedEvents,
+} from "@/services/event";
+import {
+  setCreatedEvents,
+  setRecommendedEvents,
+  setUser,
+  setUserEvents,
+} from "../state/user";
 import { Navbar } from "../components/Navbar";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { getLoginErrorMessage } from "@/utils/handleError";
+import handleError, { getLoginErrorMessage } from "@/utils/handleError";
 import AppScrollView from "@/components/AppScrollView";
 import { login } from "@/services/auth";
+import { applyUserLanguage } from "@/i18n";
+import { useTranslation } from "react-i18next";
 import AppGradient from "@/components/AppGradient";
 import { Formik } from "formik";
 import TextField from "@/components/TextField";
-import LoginSchema from "@/utils/schema/LoginSchema";
+import createLoginSchema from "@/utils/schema/LoginSchema";
 import LoginForm from "@/interfaces/forms/Login";
 import GenericButton from "@/components/GenericButton";
 import { clearSessionExpired, setRefresh } from "@/state/common";
 import { RootState } from "@/state/store";
 import loginInitialValues from "@/common/loginInitialValues";
+import { loadPersonalSections } from "@/utils/sections";
 import { T } from "@/theme";
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const sessionExpired = useSelector(
@@ -39,21 +52,33 @@ export default function LoginScreen() {
     try {
       const { user, token } = await login(values);
       if (!token) {
-        setLoginError("Sign in failed. Please try again.");
+        setLoginError(t("auth.signInFailed"));
         return;
       }
       dispatch(setUser(user));
-
-      const { data: userEvents } = await getUserEvents();
-      dispatch(setUserEvents(userEvents));
-
-      const { data: pastEvents } = await getCreatedEvents();
-      dispatch(setCreatedEvents(pastEvents));
-
+      try {
+        await applyUserLanguage(user.language);
+      } catch (err) {
+        handleError(err);
+      }
       dispatch(setRefresh());
       navigation.navigate("home");
+
+      const sections = await loadPersonalSections({
+        recommended: getRecommendedEvents,
+        myEvents: getUserEvents,
+        created: getCreatedEvents,
+      });
+      if (!sections.recommended.error) {
+        dispatch(setRecommendedEvents(sections.recommended.data));
+      }
+      if (!sections.myEvents.error) {
+        dispatch(setUserEvents(sections.myEvents.data));
+      }
+      if (!sections.created.error) {
+        dispatch(setCreatedEvents(sections.created.data));
+      }
     } catch (err) {
-      // Inline feedback so a failed sign-in is never silent (toasts are web-only).
       setLoginError(getLoginErrorMessage(err));
     }
   };
@@ -64,7 +89,7 @@ export default function LoginScreen() {
       <Formik
         initialValues={loginInitialValues}
         onSubmit={handleLogin}
-        validationSchema={LoginSchema}
+        validationSchema={createLoginSchema()}
       >
         {({ handleSubmit }) => (
           <AppScrollView
@@ -74,23 +99,23 @@ export default function LoginScreen() {
             {sessionExpired && (
               <View style={styles.banner}>
                 <Text style={styles.bannerText}>
-                  Your session expired. Please sign in again.
+                  {t("auth.sessionExpired")}
                 </Text>
               </View>
             )}
 
             <View style={styles.header}>
-              <Text style={styles.eyebrow}>Welcome back</Text>
-              <Text style={styles.title}>Sign In</Text>
+              <Text style={styles.eyebrow}>{t("auth.welcomeBack")}</Text>
+              <Text style={styles.title}>{t("auth.signIn")}</Text>
               <View style={styles.accentLine} />
             </View>
 
             {loginError && <Text style={styles.errorText}>{loginError}</Text>}
 
             <View style={styles.form}>
-              <TextField placeholder="Username" field="username" />
+              <TextField placeholder={t("auth.username")} field="username" />
               <TextField
-                placeholder="Password"
+                placeholder={t("auth.password")}
                 field="password"
                 secureTextEntry={true}
                 onSubmitEditing={handleSubmit}
@@ -99,13 +124,13 @@ export default function LoginScreen() {
 
             <View style={styles.actions}>
               <GenericButton
-                text="Sign In"
+                text={t("auth.signIn")}
                 onPress={() => handleSubmit()}
                 buttonStyle={styles.primaryButton}
               />
               <Text style={styles.switchText} onPress={handleSignup}>
-                No account yet?{" "}
-                <Text style={styles.switchLink}>Create one</Text>
+                {t("auth.noAccount")}{" "}
+                <Text style={styles.switchLink}>{t("auth.createOne")}</Text>
               </Text>
             </View>
           </AppScrollView>

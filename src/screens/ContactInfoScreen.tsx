@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import GenericButton from "../components/GenericButton";
 import { Navbar } from "../components/Navbar";
 import { useSelector } from "react-redux";
@@ -15,20 +16,28 @@ import { RootState } from "@/state/store";
 import handleError from "@/utils/handleError";
 import AsyncState from "@/components/AsyncState";
 import { useResource } from "@/hooks/useResource";
+import { getCountryName } from "@/utils/countries";
 import { T } from "@/theme";
 
 export default function ContactInfoScreen() {
+  const { t, i18n } = useTranslation();
   const contact = useSelector((state: RootState) => state.selectedContact);
-  const { _id, first_name, last_name, address, phone, username, email } =
-    contact;
+  const { _id, first_name, last_name, username } = contact;
   const user = useSelector((state: RootState) => state.user);
   const [actionLoading, setActionLoading] = useState<boolean>(false);
   const [isFriend, setIsFriend] = useState<boolean>(true);
 
-  const birthdate = contact?.birthdate?.split("-");
-  const formattedBirthdate = birthdate
-    ? `${birthdate[2]?.split("T")[0]} / ${birthdate[1]} / ${birthdate[0]}`
-    : null;
+  const language = i18n.language === "es" ? "es" : "en";
+  const countryName = contact.country
+    ? getCountryName(contact.country, language)
+    : "";
+  const ratingText =
+    typeof contact.rating === "number"
+      ? new Intl.NumberFormat(language, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(contact.rating)
+      : "";
 
   const fetchFriendStatus = async () => {
     const { data: friends } = await getUserFriends();
@@ -70,6 +79,8 @@ export default function ContactInfoScreen() {
     }
   };
 
+  const displayName = [first_name, last_name].filter(Boolean).join(" ");
+
   return (
     <View style={styles.root}>
       <Navbar />
@@ -79,20 +90,20 @@ export default function ContactInfoScreen() {
       >
         <View style={styles.avatarSection}>
           <ProfilePicture imageSource={contact.profile_img} />
-          <Text style={styles.name}>
-            {first_name} {last_name}
-          </Text>
+          <Text style={styles.name}>{displayName || username}</Text>
           <Text style={styles.username}>@{username}</Text>
         </View>
 
-        <View style={styles.infoCard}>
-          {formattedBirthdate && (
-            <InfoRow label="Birthday" value={formattedBirthdate} />
-          )}
-          {phone && <InfoRow label="Phone" value={phone} />}
-          {email && <InfoRow label="Email" value={email} />}
-          {address && <InfoRow label="Address" value={address} />}
-        </View>
+        {(!!countryName || !!ratingText) && (
+          <View style={styles.infoCard}>
+            {!!countryName && (
+              <InfoRow label={t("contact.country")} value={countryName} />
+            )}
+            {!!ratingText && (
+              <InfoRow label={t("contact.rating")} value={ratingText} />
+            )}
+          </View>
+        )}
 
         <View style={styles.actions}>
           <AsyncState
@@ -105,11 +116,13 @@ export default function ContactInfoScreen() {
                 style={styles.removeButton}
                 onPress={() => handleRemoveFriend(_id)}
               >
-                <Text style={styles.removeButtonText}>Remove Friend</Text>
+                <Text style={styles.removeButtonText}>
+                  {t("contact.removeFriend")}
+                </Text>
               </TouchableOpacity>
             ) : (
               <GenericButton
-                text="Add Friend"
+                text={t("contact.addFriend")}
                 onPress={() => handleAddFriend(_id)}
                 buttonStyle={styles.addButton}
               />
@@ -200,13 +213,6 @@ const styles = StyleSheet.create({
   addButton: {
     width: "80%",
     paddingVertical: 16,
-  },
-  ghostButton: {
-    width: "80%",
-    paddingVertical: 16,
-    backgroundColor: T.bgCard,
-    borderWidth: 1,
-    borderColor: T.border,
   },
   removeButton: {
     width: "80%",

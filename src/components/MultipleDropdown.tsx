@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import DropDownPicker from "react-native-dropdown-picker";
 import { StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
+import { useDropdownLocale } from "@/hooks/useDropdownLocale";
 import IOptionSelect from "@/interfaces/OptionSelect";
 
 interface IMultipleDropdownProps {
@@ -15,8 +17,10 @@ const MultipleDropdown = ({
   data,
   selectedValues,
   onSelect,
-  placeholder = "Select items",
+  placeholder,
 }: IMultipleDropdownProps) => {
+  const { t } = useTranslation();
+  const { language, translation } = useDropdownLocale();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<string[]>(selectedValues);
 
@@ -38,7 +42,9 @@ const MultipleDropdown = ({
         setOpen={setOpen}
         setValue={setValue}
         onChangeValue={(val) => val && onSelect(val as string[])}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("common.selectItems")}
+        language={language}
+        translation={translation}
         searchable
         extendableBadgeContainer
         searchTextInputProps={{

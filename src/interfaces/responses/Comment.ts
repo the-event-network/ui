@@ -1,9 +1,9 @@
 import EventResponse from "./Event";
-import UserResponse from "./User";
+import { PublicProfile } from "./User";
 
 export default interface CommentResponse {
   _id: string;
-  user: UserResponse;
+  user: PublicProfile;
   event: EventResponse;
   text: string;
 }

@@ -1,8 +1,10 @@
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { RootState } from "@/state/store";
 import {
+  AntDesign,
   Entypo,
   FontAwesome,
   Feather,
@@ -10,41 +12,48 @@ import {
 } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const NAV_ITEMS = [
-  {
-    label: "Home",
-    route: "home",
-    icon: (color: string) => <Entypo name="home" size={24} color={color} />,
-    authRequired: false,
-  },
-  {
-    label: "Search",
-    route: "search",
-    icon: (color: string) => <Feather name="search" size={24} color={color} />,
-    authRequired: false,
-  },
-  {
-    label: "Add Event",
-    route: "add-event",
-    icon: (color: string) => (
-      <MaterialIcons name="add-to-photos" size={24} color={color} />
-    ),
-    authRequired: false,
-  },
-];
-
 export default function SideNavbar() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const userId = useSelector((state: RootState) => state.user._id);
   const isLoggedIn = !!userId;
 
+  const navItems = [
+    {
+      label: t("nav.home"),
+      route: "home",
+      icon: (color: string) => <Entypo name="home" size={24} color={color} />,
+    },
+    {
+      label: t("nav.search"),
+      route: "search",
+      icon: (color: string) => (
+        <Feather name="search" size={24} color={color} />
+      ),
+    },
+    {
+      label: t("nav.addEvent"),
+      route: "add-event",
+      icon: (color: string) => (
+        <MaterialIcons name="add-to-photos" size={24} color={color} />
+      ),
+    },
+    {
+      label: t("nav.contacts"),
+      route: "contacts",
+      icon: (color: string) => (
+        <AntDesign name="contacts" size={24} color={color} />
+      ),
+    },
+  ];
+
   return (
     <View style={styles.container}>
       <TouchableOpacity onPress={() => navigation.navigate("home")}>
-        <Text style={styles.logo}>The Event Network</Text>
+        <Text style={styles.logo}>{t("common.appName")}</Text>
       </TouchableOpacity>
       <View style={styles.items}>
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <TouchableOpacity
             key={item.route}
             style={styles.item}
@@ -59,7 +68,9 @@ export default function SideNavbar() {
           onPress={() => navigation.navigate(isLoggedIn ? "profile" : "login")}
         >
           <FontAwesome name="user-circle-o" size={24} color="#fff" />
-          <Text style={styles.label}>{isLoggedIn ? "Profile" : "Login"}</Text>
+          <Text style={styles.label}>
+            {isLoggedIn ? t("nav.profile") : t("nav.login")}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

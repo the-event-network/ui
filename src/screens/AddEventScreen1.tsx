@@ -1,20 +1,26 @@
 import { View, Text, StyleSheet } from "react-native";
 import { Navbar } from "../components/Navbar";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
+import { useSelector } from "react-redux";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useTranslation } from "react-i18next";
 import { Formik } from "formik";
 import eventInitialValues from "@/common/eventInitialValues";
+import { RootState } from "@/state/store";
 import TextField from "@/components/TextField";
 import DateField from "@/components/DateField";
 import ImageField from "@/components/ImageField";
+import CountryField from "@/components/CountryField";
 import GenericButton from "@/components/GenericButton";
 import EventForm from "@/interfaces/forms/Event";
-import AddEventSchema1 from "@/utils/schema/AddEventSchema1";
+import createAddEventSchema1 from "@/utils/schema/AddEventSchema1";
 import AppGradient from "@/components/AppGradient";
 import AppScrollView from "@/components/AppScrollView";
 import { T } from "@/theme";
 
 export default function AddEventScreen1() {
+  const { t } = useTranslation();
+  const userCountry = useSelector((state: RootState) => state.user.country);
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const goToNextStep = (values: EventForm) => {
     navigation.navigate("add-event-2", values);
@@ -25,9 +31,12 @@ export default function AddEventScreen1() {
       <AppGradient style={styles.gradient}>
         <Navbar />
         <Formik
-          initialValues={eventInitialValues}
+          initialValues={{
+            ...eventInitialValues,
+            country: userCountry ?? "",
+          }}
           onSubmit={goToNextStep}
-          validationSchema={AddEventSchema1}
+          validationSchema={createAddEventSchema1()}
         >
           {({ handleSubmit }) => (
             <AppScrollView
@@ -35,24 +44,34 @@ export default function AddEventScreen1() {
               contentContainerStyle={styles.scrollContent}
             >
               <View style={styles.header}>
-                <Text style={styles.step}>Step 1 of 2</Text>
-                <Text style={styles.title}>Create Event</Text>
+                <Text style={styles.step}>{t("events.step1")}</Text>
+                <Text style={styles.title}>{t("events.createEvent")}</Text>
                 <View style={styles.accentLine} />
               </View>
 
               <View style={styles.form}>
-                <TextField placeholder="Title" field="title" />
-                <TextField placeholder="Description" field="description" />
-                <TextField placeholder="Location" field="location" />
-                <DateField placeholder="Start Date" field="start_date" />
-                <DateField placeholder="End Date" field="end_date" />
-                <ImageField placeholder="Cover Image" field="img" />
+                <TextField placeholder={t("events.title")} field="title" />
+                <TextField
+                  placeholder={t("events.description")}
+                  field="description"
+                />
+                <TextField
+                  placeholder={t("events.location")}
+                  field="location"
+                />
+                <CountryField />
+                <DateField
+                  placeholder={t("events.startDate")}
+                  field="start_date"
+                />
+                <DateField placeholder={t("events.endDate")} field="end_date" />
+                <ImageField placeholder={t("events.coverImage")} field="img" />
               </View>
 
               <View style={styles.actions}>
                 <GenericButton
                   onPress={handleSubmit}
-                  text="Continue →"
+                  text={t("events.continue")}
                   buttonStyle={styles.primaryButton}
                 />
               </View>

@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import EventResponse from "@/interfaces/responses/Event";
 
 interface ICalendarData {
@@ -8,8 +9,16 @@ interface ICalendarData {
 }
 
 const Calendar = () => {
+  const { i18n } = useTranslation();
+  const language = i18n.language === "es" ? "es" : "en";
   const [selectedDate, setSelectedDate] = useState<Date>();
   const calendarData: ICalendarData[] = [];
+
+  const weekdays = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(language, { weekday: "short" }).format(
+      new Date(2023, 0, 1 + index),
+    ),
+  );
 
   const handleDatePress = (date: Date) => {
     setSelectedDate(date);
@@ -29,19 +38,20 @@ const Calendar = () => {
       calendarData.push({ date, events });
     }
 
+    const monthYear = new Intl.DateTimeFormat(language, {
+      month: "long",
+      year: "numeric",
+    }).format(currentDate);
+
     return (
       <View style={styles.calendarContainer}>
-        <Text style={styles.monthYearText}>
-          {currentDate.toLocaleString("default", { month: "long" })} {year}
-        </Text>
+        <Text style={styles.monthYearText}>{monthYear}</Text>
         <View style={styles.daysContainer}>
-          <Text style={styles.dayText}>Sun</Text>
-          <Text style={styles.dayText}>Mon</Text>
-          <Text style={styles.dayText}>Tue</Text>
-          <Text style={styles.dayText}>Wed</Text>
-          <Text style={styles.dayText}>Thu</Text>
-          <Text style={styles.dayText}>Fri</Text>
-          <Text style={styles.dayText}>Sat</Text>
+          {weekdays.map((day) => (
+            <Text key={day} style={styles.dayText}>
+              {day}
+            </Text>
+          ))}
         </View>
         <View style={styles.datesContainer}>
           {Array(firstDayIndex)
@@ -88,7 +98,11 @@ const Calendar = () => {
         return (
           <View style={styles.eventPreviewsContainer}>
             <Text style={styles.selectedDateText}>
-              {selectedDate.toISOString().split("T")[0]}
+              {new Intl.DateTimeFormat(language, {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              }).format(selectedDate)}
             </Text>
             {selectedEvents.map((event, index) => (
               <Text key={index} style={styles.eventPreviewText}>
@@ -114,7 +128,6 @@ const Calendar = () => {
 const styles = StyleSheet.create({
   container: {
     width: 300,
-
     color: "white",
   },
   calendarContainer: {

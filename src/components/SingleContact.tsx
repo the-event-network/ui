@@ -1,42 +1,54 @@
-import { Dimensions, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { getCountryName } from "@/utils/countries";
+import { T } from "@/theme";
 
 interface ISingleContactProps {
-  phone: string;
   username: string;
+  country?: string | null;
 }
 
-const windowWidth = Dimensions.get("window").width;
+export default ({ username, country }: ISingleContactProps) => {
+  const { i18n } = useTranslation();
+  const countryName = country ? getCountryName(country, i18n.language) : "";
 
-export default ({ phone, username }: ISingleContactProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.username}>{username}</Text>
-      <Text style={styles.phone}>{phone}</Text>
+      <Text style={styles.username} numberOfLines={1} ellipsizeMode="tail">
+        {username}
+      </Text>
+      {!!countryName && (
+        <Text style={styles.country} numberOfLines={1} ellipsizeMode="tail">
+          {countryName}
+        </Text>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    width: windowWidth,
+    width: "100%",
+    minHeight: 40,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    height: 20,
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
   username: {
-    color: "#fff",
-    position: "absolute",
-    left: "5%",
-    fontWeight: "bold",
-    fontSize: 18,
+    color: T.text,
+    flex: 1,
+    fontWeight: "700",
+    fontSize: 17,
   },
-  phone: {
-    color: "#fff",
-    position: "absolute",
-    left: "70%",
-    right: "5%",
-    fontWeight: "bold",
-    fontSize: 15,
+  country: {
+    color: T.textMuted,
+    flexShrink: 1,
+    maxWidth: "45%",
+    textAlign: "right",
+    fontWeight: "600",
+    fontSize: 13,
   },
 });

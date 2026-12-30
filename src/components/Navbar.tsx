@@ -1,5 +1,6 @@
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useTranslation } from "react-i18next";
 import {
   Platform,
   StyleSheet,
@@ -11,6 +12,7 @@ import {
 import { T } from "@/theme";
 
 export const Navbar = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
@@ -23,7 +25,7 @@ export const Navbar = () => {
       onPress={() => navigation.navigate("home")}
     >
       <View style={styles.accentBar} />
-      <Text style={styles.title}>THE EVENT NETWORK</Text>
+      <Text style={styles.title}>{t("common.appNameUpper")}</Text>
     </TouchableOpacity>
   );
 };
