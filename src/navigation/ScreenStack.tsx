@@ -14,6 +14,7 @@ import RegisterScreen from "@/screens/RegisterScreen";
 import EditEventScreen from "@/screens/EditEventScreen";
 import EventDetailScreen from "@/screens/EventDetailScreen";
 import { useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BottomNavbar from "./BottomNavbar";
 import SideNavbar from "./SideNavbar";
 
@@ -59,6 +60,7 @@ const ScreenStack = () => {
   const { t } = useTranslation();
   const { Navigator, Screen } = createNativeStackNavigator();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   return (
@@ -67,6 +69,10 @@ const ScreenStack = () => {
         backgroundColor: "black",
         height: "100%",
         flexDirection: isDesktop ? "row" : "column",
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+        paddingTop: isDesktop ? insets.top : 0,
+        paddingBottom: isDesktop ? insets.bottom : 0,
       }}
     >
       {isDesktop && <SideNavbar />}
