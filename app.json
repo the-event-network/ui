@@ -3,7 +3,7 @@
     "name": "The Event Network",
     "slug": "ceiboFront",
     "scheme": "theeventnetwork",
-    "icon": "./assets/appicon.png",
+    "icon": "./assets/icon.png",
     "android": {
       "intentFilters": [
         {
@@ -16,47 +16,48 @@
               "pathPrefix": "/"
             }
           ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
+          "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "package": "com.auth.eventnetwork",
+      "package": "com.theeventnetwork.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/appicon.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0A0A0A"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
     },
     "web": {
       "bundler": "metro"
     },
     "version": "1.0.0",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
     "plugins": [
       [
         "expo-image-picker",
         {
-          "photosPermission": "The app accesses your photos to let you share them with your friends."
+          "photosPermission": "The app accesses your photo library so you can upload images to your profile and events.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-contacts",
         {
-          "contactsPermission": "The app accesses your contacts to let you connect with friends."
+          "contactsPermission": "The app accesses your contacts so you can find and connect with friends."
         }
       ],
-      "expo-router",
       "expo-secure-store",
       "expo-localization",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0A0A0A"
+        }
+      ],
       "expo-status-bar"
     ],
     "extra": {
