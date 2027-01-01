@@ -27,15 +27,16 @@ const BANNED_PHRASES = [
 const LEGAL_ROUTES = ["/privacy", "/terms", "/account-deletion"];
 const SUPPORT_EMAIL = "alvarezbasilio97@gmail.com";
 const DESKTOP_SCALE_PRELUDE = "@media (min-width: 80rem)";
-const SCALED_TITLE_CLASSES = [
-  ".hero-title",
-  ".section-title",
-  ".cta-banner-title-lg",
-  ".page-hero-title",
-  ".feature-title",
-  ".feature-row-title",
-  ".download-card-title",
+const SCALED_TITLE_AXES = [
+  [".hero-title", ["scaleX(", "scaleY("]],
+  [".section-title", ["scaleX(", "scaleY("]],
+  [".cta-banner-title-lg", ["scaleX(", "scaleY("]],
+  [".page-hero-title", ["scaleX("]],
+  [".feature-title", ["scaleX("]],
+  [".feature-row-title", ["scaleX("]],
+  [".download-card-title", ["scaleX("]],
 ];
+const SCALED_TITLE_CLASSES = SCALED_TITLE_AXES.map(([selector]) => selector);
 const FIT_CONTENT_TITLE_CLASSES = [
   ".section-title",
   ".cta-banner-title",
@@ -110,8 +111,36 @@ function ruleBody(css, selector) {
   return match ? match[1] : null;
 }
 
-function mediaBlock(css, prelude) {
-  const index = css.indexOf(prelude);
+function cssRules(css) {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
+    selectors: match[1].split(",").map((selector) => selector.trim()),
+    body: match[2],
+  }));
+}
+
+function ruleBodiesFor(css, selector) {
+  return cssRules(css)
+    .filter((rule) => rule.selectors.includes(selector))
+    .map((rule) => rule.body);
+}
+
+const OVERFLOW_MASK_SELECTORS = ["html", "body", ".page-layout"];
+
+function assertNoOverflowMask(css, label) {
+  for (const rule of cssRules(css)) {
+    const masked = rule.selectors.find((selector) =>
+      OVERFLOW_MASK_SELECTORS.includes(selector),
+    );
+    if (masked && /overflow/.test(rule.body)) {
+      fail(
+        `${label}: ${masked} must not hide overflow; fix the overflowing elements instead`,
+      );
+    }
+  }
+}
+
+function mediaBlock(css, preludePattern) {
+  const index = css.search(preludePattern);
   if (index === -1) return null;
   let depth = 0;
   let start = -1;
@@ -126,6 +155,8 @@ function mediaBlock(css, prelude) {
   }
   return null;
 }
+
+const DESKTOP_SCALE_PATTERN = /@media\s*\(\s*min-width:\s*80rem\s*\)/;
 
 function assertScalesOnlyInsideDesktopQuery(css) {
   const stack = [];
@@ -161,7 +192,7 @@ function assertResponsiveCss(css) {
     fail(".legal-title must keep transform: none");
   }
 
-  const desktop = mediaBlock(css, DESKTOP_SCALE_PRELUDE);
+  const desktop = mediaBlock(css, DESKTOP_SCALE_PATTERN);
   if (!desktop) {
     fail(`landing CSS is missing ${DESKTOP_SCALE_PRELUDE}`);
   }
@@ -170,6 +201,16 @@ function assertResponsiveCss(css) {
       fail(
         `${DESKTOP_SCALE_PRELUDE} is missing the title scale for ${selector}`,
       );
+    }
+  }
+  for (const [selector, axes] of SCALED_TITLE_AXES) {
+    const bodies = ruleBodiesFor(desktop, selector).join(" ");
+    for (const axis of axes) {
+      if (!bodies.includes(axis)) {
+        fail(
+          `${DESKTOP_SCALE_PRELUDE} no longer applies ${axis}) to ${selector}`,
+        );
+      }
     }
   }
 
@@ -196,24 +237,18 @@ function assertResponsiveCss(css) {
     );
   }
 
-  const wrappingSelectors = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter((match) => /overflow-wrap:\s*anywhere/.test(match[2]))
-    .map((match) => match[1])
-    .join(" ");
+  const wrappingSelectors = new Set(
+    cssRules(css)
+      .filter((rule) => /overflow-wrap:\s*anywhere/.test(rule.body))
+      .flatMap((rule) => rule.selectors),
+  );
   for (const selector of WRAPPING_CLASSES) {
-    if (!wrappingSelectors.includes(selector)) {
+    if (!wrappingSelectors.has(selector)) {
       fail(`${selector} is missing overflow-wrap: anywhere`);
     }
   }
 
-  for (const selector of ["html", "body", ".page-layout"]) {
-    const body = ruleBody(css, selector);
-    if (body && /overflow/.test(body)) {
-      fail(
-        `${selector} must not hide overflow; fix the overflowing elements instead`,
-      );
-    }
-  }
+  assertNoOverflowMask(css, "landing CSS");
 
   const glowLayer = ruleBody(css, ".glow-layer");
   if (
@@ -222,6 +257,10 @@ function assertResponsiveCss(css) {
     !/overflow:\s*hidden/.test(glowLayer)
   ) {
     fail(".glow-layer must clip the decorative orbs inside the viewport");
+  }
+  const glowOrb = ruleBody(css, ".glow-orb");
+  if (!glowOrb || !/position:\s*absolute/.test(glowOrb)) {
+    fail(".glow-orb must stay position: absolute inside .glow-layer");
   }
   for (const selector of [".glow-orb-1", ".glow-orb-2"]) {
     if (!ruleBody(css, selector))
@@ -269,17 +308,21 @@ function assertResponsiveBundle(bundleCss) {
       "built landing CSS is missing the desktop-only title scale media query",
     );
   }
+  const desktop = mediaBlock(bundleCss, DESKTOP_SCALE_PATTERN);
+  if (!desktop || !desktop.includes("scaleX(1.15)")) {
+    fail("built landing CSS lost the desktop-only title scales");
+  }
   if (
     !bundleCss.includes("glow-layer") ||
     !bundleCss.includes("hero-ring-layer")
   ) {
     fail("built landing CSS is missing the decorative clipping layers");
   }
-  for (const match of bundleCss.matchAll(/(?:^|[};])(html|body)\{([^}]*)\}/g)) {
-    if (/overflow/.test(match[2])) {
-      fail(`built landing CSS hides overflow on ${match[1]}`);
-    }
+  const orbBodies = ruleBodiesFor(bundleCss, ".glow-orb").join(" ");
+  if (!orbBodies.includes("position:absolute")) {
+    fail("built landing CSS lost position: absolute on .glow-orb");
   }
+  assertNoOverflowMask(bundleCss, "built landing CSS");
 }
 
 function landingBundleFiles() {
