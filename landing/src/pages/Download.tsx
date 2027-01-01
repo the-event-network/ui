@@ -2,6 +2,7 @@ import { FaAndroid, FaGlobe } from "react-icons/fa";
 import { FiDownload, FiCheck } from "react-icons/fi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Backdrop from "../components/Backdrop";
 import StoreCta from "../components/StoreCta";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -10,9 +11,7 @@ export default function Download() {
 
   return (
     <div className="page-layout">
-      <div className="bg-grid" />
-      <div className="glow-orb glow-orb-1" />
-      <div className="glow-orb glow-orb-2" />
+      <Backdrop />
       <Navbar />
 
       <main>

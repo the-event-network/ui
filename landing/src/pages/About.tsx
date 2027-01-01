@@ -8,6 +8,7 @@ import {
 import { FaAndroid } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Backdrop from "../components/Backdrop";
 import StoreCta from "../components/StoreCta";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n/translations";
@@ -49,9 +50,7 @@ export default function About() {
 
   return (
     <div className="page-layout">
-      <div className="bg-grid" />
-      <div className="glow-orb glow-orb-1" />
-      <div className="glow-orb glow-orb-2" />
+      <Backdrop />
       <Navbar />
 
       <main>
@@ -67,7 +66,7 @@ export default function About() {
               {features.map((f) => (
                 <div className="feature-row" key={f.title}>
                   <div className={`feature-row-icon ${f.cls}`}>{f.icon}</div>
-                  <div>
+                  <div className="feature-row-body">
                     <h2 className="feature-row-title">{t(f.title)}</h2>
                     <p className="feature-row-desc">{t(f.desc)}</p>
                   </div>

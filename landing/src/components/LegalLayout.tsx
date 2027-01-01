@@ -1,4 +1,5 @@
 import type { LegalDocument } from "../i18n/legal/types";
+import Backdrop from "./Backdrop";
 import Footer from "./Footer";
 import LegalSection from "./LegalSection";
 import Navbar from "./Navbar";
@@ -12,9 +13,7 @@ export default function LegalLayout({
 }) {
   return (
     <div className="page-layout">
-      <div className="bg-grid" />
-      <div className="glow-orb glow-orb-1" />
-      <div className="glow-orb glow-orb-2" />
+      <Backdrop />
       <Navbar />
 
       <main>
