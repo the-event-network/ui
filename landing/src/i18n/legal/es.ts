@@ -71,8 +71,6 @@ export const legalEs: Localized<LegalContentShape> = {
         blocks: {
           account:
             "Conservamos los datos de tu cuenta y perfil mientras tu cuenta exista. Cuando eliminas tu cuenta, se borran los datos descritos en la página de eliminación de cuenta.",
-          requests:
-            "Si nos contactas por correo, conservamos la conversación el tiempo necesario para atender tu solicitud.",
           logs: "Los registros técnicos básicos y las copias de respaldo pueden permanecer por un período limitado antes de sobrescribirse o eliminarse.",
         },
       },
@@ -81,17 +79,15 @@ export const legalEs: Localized<LegalContentShape> = {
         blocks: {
           inApp:
             "Puedes editar tu perfil en la app, cambiar o revocar permisos como el acceso a contactos en los ajustes de tu dispositivo y eliminar tu cuenta en cualquier momento desde Perfil, Eliminar cuenta.",
-          requests: {
-            emailLink:
-              "También puedes solicitar acceso, corrección o eliminación de tus datos personales escribiendo a {{email}} desde el correo vinculado a tu cuenta. Respondemos dentro de 30 días.",
-          },
+          requests:
+            "También puedes solicitar acceso, corrección o eliminación de tus datos personales. Respondemos estas solicitudes dentro de 30 días.",
         },
       },
       children: {
         heading: "Menores",
         blocks: {
           statement:
-            "El servicio no está dirigido a menores. Si crees que un menor nos proporcionó datos personales, contáctanos y los eliminaremos.",
+            "El servicio no está dirigido a menores. Si sabemos que un menor nos proporcionó datos personales, los eliminaremos.",
         },
       },
       changes: {
@@ -99,15 +95,6 @@ export const legalEs: Localized<LegalContentShape> = {
         blocks: {
           update:
             "Podemos actualizar esta política a medida que cambia el servicio. Publicaremos la nueva versión en esta página con su fecha de actualización.",
-        },
-      },
-      contact: {
-        heading: "Contacto",
-        blocks: {
-          reachUs: {
-            emailLink:
-              "Para preguntas o solicitudes de privacidad, escríbenos a {{email}}.",
-          },
         },
       },
     },
@@ -203,20 +190,12 @@ export const legalEs: Localized<LegalContentShape> = {
             "Podemos actualizar estos términos. La versión actualizada se publicará en esta página con su fecha de actualización, y el uso continuado después de los cambios implica que aceptas los nuevos términos.",
         },
       },
-      contact: {
-        heading: "Contacto",
-        blocks: {
-          reachUs: {
-            emailLink: "Preguntas sobre estos términos: {{email}}.",
-          },
-        },
-      },
     },
   },
   accountDeletion: {
     title: "Eliminar tu cuenta",
     intro:
-      "Puedes eliminar tu cuenta de The Event Network en la app en cualquier momento, o pedirnos que la eliminemos por correo.",
+      "Puedes eliminar tu cuenta de The Event Network en la app en cualquier momento.",
     sections: {
       inApp: {
         heading: "Eliminar tu cuenta en la app",
@@ -249,26 +228,6 @@ export const legalEs: Localized<LegalContentShape> = {
             "Los eventos y comentarios creados por otros usuarios permanecen en el servicio.",
             "Los registros técnicos básicos pueden permanecer por un período limitado.",
           ],
-        },
-      },
-      email: {
-        heading: "Eliminar tu cuenta por correo",
-        blocks: {
-          request: {
-            emailLink:
-              "Si no puedes acceder a la app, envía una solicitud desde el correo vinculado a tu cuenta a {{email}} y pídenos eliminar tu cuenta.",
-          },
-          timeframe:
-            "Atendemos estas solicitudes dentro de 30 días y podemos pedirte que confirmes la titularidad de la cuenta antes de continuar.",
-        },
-      },
-      contact: {
-        heading: "Preguntas",
-        blocks: {
-          reachUs: {
-            emailLink:
-              "Si tienes preguntas sobre la eliminación de cuenta, escribe a {{email}}.",
-          },
         },
       },
     },

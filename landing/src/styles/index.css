@@ -81,8 +81,6 @@ img {
 .legal-section-title,
 .legal-paragraph,
 .legal-list,
-.legal-link,
-.footer-support,
 .footer-copy,
 .footer-link,
 .btn,
@@ -994,17 +992,6 @@ img {
   color: var(--text-1);
 }
 
-.footer-support {
-  font-size: 0.8125rem;
-  color: var(--text-3);
-  margin-bottom: 0.5rem;
-}
-
-.footer-email {
-  color: var(--text-2);
-  text-decoration: underline;
-}
-
 .store-cta-link,
 .store-cta-pending {
   display: inline-flex;
@@ -1108,15 +1095,6 @@ img {
   margin-bottom: 0;
 }
 
-.legal-link {
-  color: var(--primary-light);
-  text-decoration: underline;
-}
-
-.legal-link:hover {
-  color: var(--accent);
-}
-
 @media (max-width: 56rem) {
   .lang-option {
     min-height: 2.75rem;
@@ -1124,10 +1102,6 @@ img {
 
   .footer-link {
     min-height: 2.75rem;
-  }
-
-  .legal-link {
-    padding-block: 0.75rem;
   }
 
   .btn,

@@ -1,11 +1,4 @@
-export const EMAIL_TOKEN = "{{email}}";
-
-export interface EmailLinkBlock {
-  readonly emailLink: string;
-}
-
-export type LegalTextBlock = string | EmailLinkBlock;
-export type LegalBlock = LegalTextBlock | readonly string[];
+export type LegalBlock = string | readonly string[];
 
 export interface LegalSectionContent {
   readonly heading: string;
@@ -29,6 +22,4 @@ export type Localized<T> = T extends string
   ? string
   : T extends readonly string[]
     ? readonly string[]
-    : T extends EmailLinkBlock
-      ? EmailLinkBlock
-      : { readonly [K in keyof T]: Localized<T[K]> };
+    : { readonly [K in keyof T]: Localized<T[K]> };

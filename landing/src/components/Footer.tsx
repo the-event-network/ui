@@ -1,5 +1,4 @@
 import { NavLink } from "react-router-dom";
-import { SUPPORT_EMAIL } from "../config/site";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n/translations";
 import LanguageToggle from "./LanguageToggle";
@@ -32,15 +31,6 @@ export default function Footer() {
             </NavLink>
           ))}
         </nav>
-        <p className="footer-support">
-          {t("footer.support")}{" "}
-          <a
-            className="footer-link footer-email"
-            href={`mailto:${SUPPORT_EMAIL}`}
-          >
-            {SUPPORT_EMAIL}
-          </a>
-        </p>
         <p className="footer-copy">
           {t("footer.copy", { year: String(new Date().getFullYear()) })}
         </p>
