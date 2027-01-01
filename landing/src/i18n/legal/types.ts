@@ -31,6 +31,4 @@ export type Localized<T> = T extends string
     ? readonly string[]
     : T extends EmailLinkBlock
       ? EmailLinkBlock
-      : T extends object
-        ? { readonly [K in keyof T]: Localized<T[K]> }
-        : never;
+      : { readonly [K in keyof T]: Localized<T[K]> };

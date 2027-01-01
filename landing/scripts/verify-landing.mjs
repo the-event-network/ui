@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const landingDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -78,7 +78,7 @@ function resolveRequestFile(urlPath) {
   }
   const candidate = join(distDir, decodeURIComponent(urlPath));
   if (
-    candidate.startsWith(distDir) &&
+    (candidate === distDir || candidate.startsWith(`${distDir}${sep}`)) &&
     existsSync(candidate) &&
     statSync(candidate).isFile()
   ) {

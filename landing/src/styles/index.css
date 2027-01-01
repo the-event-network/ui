@@ -882,7 +882,6 @@ img {
   overflow-wrap: anywhere;
 }
 
-/* ─── Store CTA ─── */
 .store-cta-link,
 .store-cta-pending {
   display: inline-flex;
@@ -916,7 +915,6 @@ img {
   border-style: dashed;
 }
 
-/* ─── Legal pages ─── */
 .legal-page {
   max-width: 48rem;
   margin: 0 auto;
