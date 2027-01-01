@@ -2,16 +2,17 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   FiCalendar,
+  FiCompass,
   FiUsers,
-  FiShare2,
-  FiDollarSign,
-  FiCheck,
-  FiBell,
+  FiMessageCircle,
+  FiUser,
+  FiGlobe,
 } from "react-icons/fi";
 import { FaAndroid } from "react-icons/fa";
 import { MdArrowUpward } from "react-icons/md";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import StoreCta from "../components/StoreCta";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n/translations";
 
@@ -28,31 +29,31 @@ const features: {
     desc: "home.feature1Desc",
   },
   {
-    icon: <FiUsers />,
+    icon: <FiCompass />,
     cls: "feature-icon-pink",
     title: "home.feature2Title",
     desc: "home.feature2Desc",
   },
   {
-    icon: <FiShare2 />,
+    icon: <FiUsers />,
     cls: "feature-icon-rose",
     title: "home.feature3Title",
     desc: "home.feature3Desc",
   },
   {
-    icon: <FiDollarSign />,
+    icon: <FiMessageCircle />,
     cls: "feature-icon-purple",
     title: "home.feature4Title",
     desc: "home.feature4Desc",
   },
   {
-    icon: <FiCheck />,
+    icon: <FiUser />,
     cls: "feature-icon-pink",
     title: "home.feature5Title",
     desc: "home.feature5Desc",
   },
   {
-    icon: <FiBell />,
+    icon: <FiGlobe />,
     cls: "feature-icon-rose",
     title: "home.feature6Title",
     desc: "home.feature6Desc",
@@ -106,6 +107,7 @@ export default function Home() {
                   >
                     <FaAndroid /> {t("home.downloadAndroid")}
                   </a>
+                  <StoreCta />
                   <Link to="/about" className="btn btn-outline">
                     {t("home.learnMore")}
                   </Link>
@@ -173,6 +175,7 @@ export default function Home() {
                 >
                   <FaAndroid /> {t("home.getAndroidApp")}
                 </a>
+                <StoreCta />
                 <a href="/app" className="btn btn-outline">
                   {t("home.openWebApp")}
                 </a>

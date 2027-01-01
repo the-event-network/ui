@@ -2,6 +2,7 @@ import { FaAndroid, FaGlobe } from "react-icons/fa";
 import { FiDownload, FiCheck } from "react-icons/fi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import StoreCta from "../components/StoreCta";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export default function Download() {
@@ -44,6 +45,7 @@ export default function Download() {
                 >
                   <FiDownload /> {t("download.downloadApk")}
                 </a>
+                <StoreCta />
               </div>
 
               <div className="download-card">

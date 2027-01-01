@@ -1,8 +1,14 @@
 import { Link } from "react-router-dom";
-import { FiCalendar, FiUsers, FiShare2, FiDollarSign } from "react-icons/fi";
+import {
+  FiCalendar,
+  FiUsers,
+  FiMessageCircle,
+  FiCompass,
+} from "react-icons/fi";
 import { FaAndroid } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import StoreCta from "../components/StoreCta";
 import { useLanguage } from "../i18n/LanguageContext";
 import type { TranslationKey } from "../i18n/translations";
 
@@ -25,13 +31,13 @@ const features: {
     desc: "about.feature2Desc",
   },
   {
-    icon: <FiShare2 />,
+    icon: <FiMessageCircle />,
     cls: "feature-icon-rose",
     title: "about.feature3Title",
     desc: "about.feature3Desc",
   },
   {
-    icon: <FiDollarSign />,
+    icon: <FiCompass />,
     cls: "feature-icon-purple",
     title: "about.feature4Title",
     desc: "about.feature4Desc",
@@ -81,6 +87,7 @@ export default function About() {
                 >
                   <FaAndroid /> {t("about.downloadAndroid")}
                 </a>
+                <StoreCta />
                 <Link to="/" className="btn btn-outline">
                   {t("about.backHome")}
                 </Link>
