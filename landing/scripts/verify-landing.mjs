@@ -25,7 +25,7 @@ const BANNED_PHRASES = [
   "tiempo real",
 ];
 const LEGAL_ROUTES = ["/privacy", "/terms", "/account-deletion"];
-const SUPPORT_EMAIL = "alvarezbasilio97@gmail.com";
+const BANNED_SUPPORT_TOKENS = ["alvarezbasilio97@gmail.com", "mailto:"];
 const DESKTOP_SCALE_PRELUDE = "@media (min-width: 80rem)";
 const SCALED_TITLE_AXES = [
   [".hero-title", ["scaleX(", "scaleY("]],
@@ -49,7 +49,6 @@ const WRAPPING_CLASSES = [
   ".legal-paragraph",
   ".legal-list",
   ".footer-copy",
-  ".footer-support",
   ".btn",
   ".store-cta-link",
   ".store-cta-pending",
@@ -96,6 +95,17 @@ function assertNoBannedPhrases(files, label) {
   for (const phrase of BANNED_PHRASES) {
     if (text.includes(phrase.toLowerCase())) {
       fail(`${label} contains banned phrase: ${phrase}`);
+    }
+  }
+}
+
+function assertNoSupportContact(files, label) {
+  for (const file of files) {
+    const text = readFileSync(file, "utf8").toLowerCase();
+    for (const token of BANNED_SUPPORT_TOKENS) {
+      if (text.includes(token)) {
+        fail(`${label} contains banned support contact "${token}": ${file}`);
+      }
     }
   }
 }
@@ -402,9 +412,6 @@ function assertDist(landingIndex, bundleText) {
     if (!bundleText.includes(route))
       fail(`landing bundle is missing route ${route}`);
   }
-  if (!bundleText.includes(SUPPORT_EMAIL) || !bundleText.includes("mailto:")) {
-    fail("landing bundle is missing the support mailto link");
-  }
   if (EXPECTED_STORE_URL) {
     if (!bundleText.includes(EXPECTED_STORE_URL)) {
       fail("landing bundle is missing the expected Play Store URL");
@@ -464,6 +471,7 @@ async function main() {
   }
   const sourceFiles = [...walkFiles(sourceDir), join(landingDir, "index.html")];
   assertNoBannedPhrases(sourceFiles, "landing sources");
+  assertNoSupportContact(sourceFiles, "landing sources");
 
   assertNoInlineTitleTransforms(
     sourceFiles.filter((file) => [".ts", ".tsx"].includes(extname(file))),
@@ -474,6 +482,7 @@ async function main() {
 
   const bundleFiles = landingBundleFiles();
   assertNoBannedPhrases(bundleFiles, "built landing bundle");
+  assertNoSupportContact(bundleFiles, "built landing bundle");
   assertResponsiveBundle(
     readAll(bundleFiles.filter((file) => extname(file) === ".css")),
   );

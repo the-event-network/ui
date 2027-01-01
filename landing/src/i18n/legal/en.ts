@@ -70,8 +70,6 @@ export const legalEn = {
         blocks: {
           account:
             "We keep your account and profile data while your account exists. When you delete your account, the data described on the Account deletion page is removed.",
-          requests:
-            "If you contact us by email, we keep the correspondence as long as needed to handle your request.",
           logs: "Basic technical logs and backups may remain for a limited period before they are overwritten or deleted.",
         },
       },
@@ -80,17 +78,15 @@ export const legalEn = {
         blocks: {
           inApp:
             "You can edit your profile in the app, change or revoke permissions such as contacts access in your device settings, and delete your account at any time from Profile, Delete account.",
-          requests: {
-            emailLink:
-              "You can also request access to, correction of, or deletion of your personal data, by writing to {{email}} from the email address linked to your account. We answer within 30 days.",
-          },
+          requests:
+            "You can also request access to, correction of, or deletion of your personal data. We answer these requests within 30 days.",
         },
       },
       children: {
         heading: "Children",
         blocks: {
           statement:
-            "The service is not directed to children. If you believe a child has provided personal data to us, contact us and we will delete it.",
+            "The service is not directed to children. If we learn that a child has provided personal data to us, we will delete it.",
         },
       },
       changes: {
@@ -98,15 +94,6 @@ export const legalEn = {
         blocks: {
           update:
             "We may update this policy as the service changes. We will publish the new version on this page with its updated date.",
-        },
-      },
-      contact: {
-        heading: "Contact",
-        blocks: {
-          reachUs: {
-            emailLink:
-              "For privacy questions or requests, email us at {{email}}.",
-          },
         },
       },
     },
@@ -202,20 +189,12 @@ export const legalEn = {
             "We may update these terms. The updated version will be published on this page with its updated date, and continued use after changes means you accept the new terms.",
         },
       },
-      contact: {
-        heading: "Contact",
-        blocks: {
-          reachUs: {
-            emailLink: "Questions about these terms: {{email}}.",
-          },
-        },
-      },
     },
   },
   accountDeletion: {
     title: "Delete your account",
     intro:
-      "You can delete your The Event Network account in the app at any time, or ask us to delete it by email.",
+      "You can delete your The Event Network account in the app at any time.",
     sections: {
       inApp: {
         heading: "Delete your account in the app",
@@ -248,26 +227,6 @@ export const legalEn = {
             "Events and comments created by other users stay on the service.",
             "Basic technical logs may remain for a limited period.",
           ],
-        },
-      },
-      email: {
-        heading: "Delete your account by email",
-        blocks: {
-          request: {
-            emailLink:
-              "If you cannot access the app, send a request from the email address linked to your account to {{email}} and ask us to delete your account.",
-          },
-          timeframe:
-            "We handle these requests within 30 days and may ask you to confirm ownership of the account before proceeding.",
-        },
-      },
-      contact: {
-        heading: "Questions",
-        blocks: {
-          reachUs: {
-            emailLink:
-              "If you have questions about account deletion, contact {{email}}.",
-          },
         },
       },
     },
