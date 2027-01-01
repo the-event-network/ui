@@ -157,6 +157,38 @@ function mediaBlock(css, preludePattern) {
 }
 
 const DESKTOP_SCALE_PATTERN = /@media\s*\(\s*min-width:\s*80rem\s*\)/;
+const MOBILE_NAV_QUERY = /@media\s*\(\s*max-width:\s*56rem\s*\)/g;
+
+function mobileNavBlock(css) {
+  for (const match of css.matchAll(MOBILE_NAV_QUERY)) {
+    const block = mediaBlock(css.slice(match.index), MOBILE_NAV_QUERY);
+    if (block && block.includes(".nav-links")) return block;
+  }
+  return null;
+}
+
+function assertMobileNavSpacing(css) {
+  const mobile = mobileNavBlock(css);
+  if (!mobile) fail("landing CSS is missing the <= 56rem nav block");
+  const navLinks = ruleBodiesFor(mobile, ".nav-links").join(" ");
+  if (
+    !/gap:\s*0\.5rem/.test(navLinks) ||
+    !/padding:\s*0\.5rem 0\s*;/.test(navLinks)
+  ) {
+    fail(
+      "<= 56rem .nav-links must keep the 0.5rem row gap and 0.5rem vertical padding",
+    );
+  }
+  const toggleRow = ruleBodiesFor(mobile, ".nav-links li:last-child").join(" ");
+  if (
+    !/margin-top:\s*1rem/.test(toggleRow) ||
+    !/padding-top:\s*0\.5rem/.test(toggleRow)
+  ) {
+    fail(
+      "<= 56rem language toggle row must stay separated from the Download CTA",
+    );
+  }
+}
 
 function assertScalesOnlyInsideDesktopQuery(css) {
   const stack = [];
@@ -249,6 +281,7 @@ function assertResponsiveCss(css) {
   }
 
   assertNoOverflowMask(css, "landing CSS");
+  assertMobileNavSpacing(css);
 
   const glowLayer = ruleBody(css, ".glow-layer");
   if (
