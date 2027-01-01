@@ -148,7 +148,7 @@ export const legalEn = {
           ownership:
             "You own the events, photos, comments and ratings you create and publish.",
           licence:
-            "By publishing content you grant us a non-exclusive, worldwide licence to host, store, display and distribute that content as needed to operate the service. This licence ends when you delete the content or your account, except for copies that remain in third-party CDN caches or backups for a limited period.",
+            "By publishing content you grant us a non-exclusive, worldwide licence to host, store, display and distribute that content as needed to operate the service. This licence ends when you delete the content or your account, except that images you already uploaded and that are stored on Cloudinary may remain accessible at their URLs, and backups may persist for a limited period.",
           responsibility:
             "You are responsible for having the rights to the content you upload and for what you publish.",
         },

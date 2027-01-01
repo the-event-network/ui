@@ -149,7 +149,7 @@ export const legalEs: Localized<LegalContentShape> = {
           ownership:
             "Eres dueño de los eventos, fotos, comentarios y calificaciones que creas y publicas.",
           licence:
-            "Al publicar contenido nos otorgas una licencia no exclusiva y mundial para alojar, almacenar, mostrar y distribuir ese contenido según sea necesario para operar el servicio. Esta licencia termina cuando eliminas el contenido o tu cuenta, salvo copias que permanezcan en cachés de CDN de terceros o en copias de respaldo por un período limitado.",
+            "Al publicar contenido nos otorgas una licencia no exclusiva y mundial para alojar, almacenar, mostrar y distribuir ese contenido según sea necesario para operar el servicio. Esta licencia termina cuando eliminas el contenido o tu cuenta, salvo que las imágenes que ya subiste y que están almacenadas en Cloudinary pueden seguir accesibles en sus URLs, y las copias de respaldo pueden permanecer por un período limitado.",
           responsibility:
             "Eres responsable de tener los derechos sobre el contenido que subes y de lo que publicas.",
         },
