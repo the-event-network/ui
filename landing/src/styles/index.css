@@ -827,7 +827,7 @@ img {
   .section-title,
   .cta-banner-title-lg,
   .page-hero-title {
-    max-width: calc(100% / 1.15);
+    max-width: calc(100% - 1.5rem);
     transform: scaleX(1.15) scaleY(1.2);
     transform-origin: top center;
   }
@@ -839,7 +839,7 @@ img {
   .feature-title,
   .feature-row-title,
   .download-card-title {
-    max-width: calc(100% / 1.15);
+    max-width: calc(100% - 1.5rem);
     transform: scaleX(1.15);
     transform-origin: left;
   }
